@@ -1,3 +1,17 @@
-{
-  "ilanlar": []
-}
+import json
+from datetime import datetime, timezone
+
+ilanlar = []
+
+with open("ilanlar.json", "w", encoding="utf-8") as dosya:
+    json.dump(
+        {
+            "son_guncelleme": datetime.now(timezone.utc).isoformat(),
+            "ilanlar": ilanlar
+        },
+        dosya,
+        ensure_ascii=False,
+        indent=2
+    )
+
+print("NÖBETÇİ güncellendi.")
