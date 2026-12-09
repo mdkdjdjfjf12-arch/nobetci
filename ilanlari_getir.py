@@ -1,26 +1,25 @@
 
 from urllib.request import Request, urlopen
-import re
 
-adres = "https://kariyerkapisi.gov.tr/isealim"
+adres = "https://kariyerkapisi.gov.tr/js/Index/Main.dit3odhcc9.js"
 
 istek = Request(adres, headers={"User-Agent": "Mozilla/5.0"})
 
 with urlopen(istek, timeout=30) as cevap:
-    html = cevap.read().decode("utf-8", errors="ignore")
+    kod = cevap.read().decode("utf-8", errors="ignore")
 
-dosyalar = re.findall(
-    r'<script[^>]+src=["\']([^"\']+\.js[^"\']*)',
-    html,
-    re.I
-)
+for aranan in ["getIlanlar", "getAsyncFetchResult", "fillIseAlimPageAsync"]:
+    print("\n==========", aranan, "==========")
+    baslangic = 0
+    bulunan = 0
 
-print("JAVASCRIPT DOSYALARI:", len(dosyalar))
+    while True:
+        konum = kod.find(aranan, baslangic)
+        if konum == -1 or bulunan >= 3:
+            break
 
-for dosya in dosyalar:
-    if dosya.startswith("/"):
-        dosya = "https://kariyerkapisi.gov.tr" + dosya
-    elif not dosya.startswith("http"):
-        dosya = "https://kariyerkapisi.gov.tr/" + dosya
+        print(kod[max(0, konum-500):konum+1200])
+        baslangic = konum + len(aranan)
+        bulunan += 1
 
-    print(dosya)
+print("\nTEST TAMAMLANDI")
