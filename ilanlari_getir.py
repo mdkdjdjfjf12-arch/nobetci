@@ -1,6 +1,16 @@
 import json
+from pathlib import Path
 
-with open("ilanlar.json", "w", encoding="utf-8") as dosya:
-    json.dump({"ilanlar": []}, dosya, ensure_ascii=False, indent=2)
+dosya = Path("ilanlar.json")
 
-print("NÖBETÇİ ilan dosyası hazır.")
+if not dosya.exists():
+    raise FileNotFoundError("ilanlar.json bulunamadı.")
+
+with dosya.open("r", encoding="utf-8") as f:
+    veri = json.load(f)
+
+if not isinstance(veri.get("ilanlar"), list):
+    raise ValueError("İlan dosyasının biçimi hatalı.")
+
+print("Mevcut ilan sayısı:", len(veri["ilanlar"]))
+print("İlanlar korundu.")
