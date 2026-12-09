@@ -1,29 +1,26 @@
 
 from urllib.request import Request, urlopen
-from html.parser import HTMLParser
+import re
 
 adres = "https://kariyerkapisi.gov.tr/isealim"
 
-istek = Request(
-    adres,
-    headers={"User-Agent": "Mozilla/5.0"}
-)
+istek = Request(adres, headers={"User-Agent": "Mozilla/5.0"})
 
 with urlopen(istek, timeout=30) as cevap:
     html = cevap.read().decode("utf-8", errors="ignore")
 
-print("SAYFA BAŞARILI")
-print("HTML UZUNLUĞU:", len(html))
-print("İLAN DETAY LİNKLERİ:")
+dosyalar = re.findall(
+    r'<script[^>]+src=["\']([^"\']+\.js[^"\']*)',
+    html,
+    re.I
+)
 
-class IlanLinkleri(HTMLParser):
-    def handle_starttag(self, tag, attrs):
-        if tag == "a":
-            for anahtar, deger in attrs:
-                if anahtar == "href" and deger and "IlanDetay" in deger:
-                    print(deger)
+print("JAVASCRIPT DOSYALARI:", len(dosyalar))
 
-parser = IlanLinkleri()
-parser.feed(html)
+for dosya in dosyalar:
+    if dosya.startswith("/"):
+        dosya = "https://kariyerkapisi.gov.tr" + dosya
+    elif not dosya.startswith("http"):
+        dosya = "https://kariyerkapisi.gov.tr/" + dosya
 
-print("TEST TAMAMLANDI")
+    print(dosya)
