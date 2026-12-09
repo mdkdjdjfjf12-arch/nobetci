@@ -1,7 +1,7 @@
 
 import json
 from urllib.request import Request, urlopen
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 
 adres = "https://api.kariyerkapisi.gov.tr/api/ilan/GetIseAlimPage"
 
@@ -25,7 +25,7 @@ istek = Request(
 )
 
 try:
-    with urlopen(istek, timeout=30) as cevap:
+    with urlopen(istek, timeout=90) as cevap:
         sonuc = json.loads(cevap.read().decode("utf-8"))
 
     print("API DURUMU: BAŞARILI")
