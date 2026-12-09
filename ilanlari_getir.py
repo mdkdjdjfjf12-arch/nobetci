@@ -1,3 +1,4 @@
+
 import json
 import re
 import urllib.request
@@ -20,8 +21,7 @@ class Sayfa(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if tag == "a":
-            a = dict(attrs)
-            href = a.get("href", "")
+            href = dict(attrs).get("href", "")
             if href:
                 self.current = href
 
@@ -48,27 +48,28 @@ for kurum, adres in KAYNAKLAR:
 
         for link, baslik in sayfa.links:
             tam_link = urljoin(adres, link)
-            anahtar = (kurum, tam_link)
-
-            if anahtar in gorulen:
+            if (kurum, tam_link) in gorulen:
                 continue
+            gorulen.add((kurum, tam_link))
 
-            gorulen.add(anahtar)
-
-            if re.search(r"personel|memur|işçi|isci|sözleşmeli|sozlesmeli|alım|alim|başvuru|basvuru|ilan", baslik, re.I):
+            if re.search(
+                r"personel|memur|işçi|isci|sözleşmeli|sozlesmeli|alım|alim|başvuru|basvuru|ilan",
+                baslik, re.I
+            ):
                 ilanlar.append({
+                    "id": len(ilanlar) + 1,
                     "kurum": kurum,
                     "pozisyon": baslik,
-                    "sehir": "İlanda kontrol edilecek",
+                    "sehir": "",
                     "egitim": "",
                     "kpss": 0,
                     "link": tam_link
                 })
 
-        print(kurum, "sayfası kontrol edildi.")
+        print(kurum, "kontrol edildi.")
 
     except Exception as hata:
-        print(kurum, "kaynağı okunamadı:", hata)
+        print(kurum, "hata:", hata)
 
 Path("ilanlar.json").write_text(
     json.dumps({
@@ -78,4 +79,4 @@ Path("ilanlar.json").write_text(
     encoding="utf-8"
 )
 
-print("Bulunan bağlantı sayısı:", len(ilanlar))
+print("Bulunan ilan bağlantısı:", len(ilanlar))
