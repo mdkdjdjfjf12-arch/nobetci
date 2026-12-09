@@ -1,53 +1,46 @@
 
+import json
 from urllib.request import Request, urlopen
-from html.parser import HTMLParser
-from urllib.parse import urljoin
-import re
+from urllib.error import HTTPError, URLError
 
-adres = "https://kariyerkapisi.gov.tr/isealim"
-istek = Request(adres, headers={"User-Agent": "Mozilla/5.0"})
+adres = "https://api.kariyerkapisi.gov.tr/api/ilan/GetIseAlimPage"
 
-with urlopen(istek, timeout=30) as cevap:
-    html = cevap.read().decode("utf-8", errors="ignore")
+veri = {
+    "krM_ID": 0,
+    "searchText": "",
+    "il": "0",
+    "ilanTuru": "0"
+}
 
-class Scriptler(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.adresler = []
+istek = Request(
+    adres,
+    data=json.dumps(veri).encode("utf-8"),
+    headers={
+        "User-Agent": "Mozilla/5.0",
+        "Content-Type": "application/json; charset=utf-8",
+        "Accept": "application/json",
+        "Referer": "https://kariyerkapisi.gov.tr/isealim"
+    },
+    method="POST"
+)
 
-    def handle_starttag(self, tag, attrs):
-        if tag == "script":
-            src = dict(attrs).get("src")
-            if src:
-                self.adresler.append(urljoin(adres, src))
+try:
+    with urlopen(istek, timeout=30) as cevap:
+        sonuc = json.loads(cevap.read().decode("utf-8"))
 
-parser = Scriptler()
-parser.feed(html)
+    print("API DURUMU: BAŞARILI")
+    print("Gelen alanlar:", list(sonuc.keys()))
 
-print("Bulunan JS dosyası:", len(parser.adresler))
+    ilanlar = sonuc.get("searchIlan", [])
+    print("İlan sayısı:", len(ilanlar) if isinstance(ilanlar, list) else "Liste değil")
 
-for js in parser.adresler:
-    try:
-        istek = Request(js, headers={"User-Agent": "Mozilla/5.0"})
-        with urlopen(istek, timeout=20) as cevap:
-            kod = cevap.read().decode("utf-8", errors="ignore")
+    if isinstance(ilanlar, list) and ilanlar:
+        print("İlk ilanın alanları:", list(ilanlar[0].keys()))
+        print("İlk ilan:", json.dumps(ilanlar[0], ensure_ascii=False)[:2500])
 
-        eslesmeler = list(re.finditer(
-            r"apiURL|SearchIlanPublic|GetIseAlimPage|ilanObject|searchIlan|fillIseAlimPageAsync",
-            kod,
-            re.I
-        ))
+except HTTPError as hata:
+    print("HTTP HATASI:", hata.code)
+    print(hata.read().decode("utf-8", errors="ignore")[:1500])
 
-        if eslesmeler:
-            print("\nDOSYA:", js)
-            for eslesme in eslesmeler[:20]:
-                bas = max(0, eslesme.start() - 250)
-                son = min(len(kod), eslesme.end() + 500)
-                print(kod[bas:son])
-
-    except Exception as hata:
-        print("HATA:", js, hata)
-
-print("HTML içinde ilan kelimesi:", html.lower().count("ilan"))
-print("HTML içinde API kelimesi:", html.lower().count("api"))
-print("HTML içinde ilan detay bağlantısı:", html.count("IlanDetay"))
+except Exception as hata:
+    print("HATA:", hata)
