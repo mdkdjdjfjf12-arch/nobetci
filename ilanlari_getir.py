@@ -1,25 +1,30 @@
+from urllib.request import Request, build_opener, HTTPCookieProcessor
+from http.cookiejar import CookieJar
+from html.parser import HTMLParser
 
-from urllib.request import Request, urlopen
+adres = "https://kariyerkapisi.gov.tr/isealim"
 
-adres = "https://kariyerkapisi.gov.tr/js/Infrastructure.ncmia0gyd4.js"
+class TokenBul(HTMLParser):
+    token = ""
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "input":
+            alanlar = dict(attrs)
+            if alanlar.get("name") == "__RequestVerificationToken":
+                self.token = alanlar.get("value", "")
+
+cerezler = CookieJar()
+acici = build_opener(HTTPCookieProcessor(cerezler))
 
 istek = Request(adres, headers={"User-Agent": "Mozilla/5.0"})
 
-with urlopen(istek, timeout=30) as cevap:
-    kod = cevap.read().decode("utf-8", errors="ignore")
+with acici.open(istek, timeout=30) as cevap:
+    html = cevap.read().decode("utf-8", errors="ignore")
 
-for aranan in ["localStorage.getItem", "token =", "requestVerificationToken"]:
-    print("\n---", aranan, "---")
-    baslangic = 0
-    sayi = 0
+bulucu = TokenBul()
+bulucu.feed(html)
 
-    while True:
-        konum = kod.find(aranan, baslangic)
-        if konum < 0 or sayi >= 3:
-            break
-
-        print(kod[max(0, konum-400):konum+900])
-        baslangic = konum + len(aranan)
-        sayi += 1
-
-print("\nTAMAMLANDI")
+print("Sayfa erişimi: BAŞARILI")
+print("Doğrulama anahtarı bulundu:", bool(bulucu.token))
+print("Çerez sayısı:", len(cerezler))
+print("TEST TAMAMLANDI")
