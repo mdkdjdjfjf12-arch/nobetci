@@ -1,3 +1,4 @@
+
 from urllib.request import Request, urlopen
 from html.parser import HTMLParser
 from urllib.parse import urljoin
@@ -46,6 +47,7 @@ for js in parser.adresler:
 
     except Exception as hata:
         print("HATA:", js, hata)
-        print("HTML içinde ilan kelimesi:", html.lower().count("ilan"))
+
+print("HTML içinde ilan kelimesi:", html.lower().count("ilan"))
 print("HTML içinde API kelimesi:", html.lower().count("api"))
 print("HTML içinde ilan detay bağlantısı:", html.count("IlanDetay"))
