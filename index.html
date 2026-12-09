@@ -143,5 +143,30 @@ fetch("ilanlar.json")
     console.log("İlanlar yüklenemedi:", error);
   });
 </script>
+<script>
+async function ilanlariYukle(){
+  try {
+    const cevap = await fetch("ilanlar.json");
+    const veri = await cevap.json();
+    jobs.length = 0;
+
+    veri.ilanlar.forEach((ilan, i) => {
+      jobs.push({
+        id: i + 1,
+        job: ilan.pozisyon,
+        company: ilan.kurum,
+        city: ilan.sehir,
+        edu: ilan.egitim,
+        score: ilan.kpss || 0
+      });
+    });
+
+    render();
+  } catch (hata) {
+    console.log("İlanlar yüklenemedi:", hata);
+  }
+}
+ilanlariYukle();
+</script>
 </body>
 </html>
