@@ -33,14 +33,14 @@ for js in parser.adresler:
             kod = cevap.read().decode("utf-8", errors="ignore")
 
         eslesmeler = list(re.finditer(
-            r"Ilan|api/|getAsyncFetchResult|fetch\(|ajax",
+            r"apiURL|GetIlan|IlanListe|IlanAra|getAsyncFetchResult|/ilan/",
             kod,
             re.I
         ))
 
         if eslesmeler:
             print("\nDOSYA:", js)
-            for eslesme in eslesmeler[:5]:
+            for eslesme in eslesmeler[:20]:
                 bas = max(0, eslesme.start() - 150)
                 son = min(len(kod), eslesme.end() + 300)
                 print(kod[bas:son])
