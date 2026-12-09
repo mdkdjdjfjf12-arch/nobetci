@@ -1,24 +1,23 @@
 
 from urllib.request import Request, urlopen
-from html.parser import HTMLParser
-from urllib.parse import urljoin
+import re
 
-adres = "https://kariyerkapisi.gov.tr/IlanDetay?i=6119f52b-afb3-478d-aeb0-23fda9009aa5"
+dosyalar = [
+    "https://kariyerkapisi.gov.tr/js/Ilan/IlanTemplate.bssvvieua3.js",
+    "https://kariyerkapisi.gov.tr/js/Infrastructure.ncmia0gyd4.js"
+]
 
-istek = Request(adres, headers={"User-Agent": "Mozilla/5.0"})
+for adres in dosyalar:
+    print("\nDOSYA:", adres)
+    istek = Request(adres, headers={"User-Agent": "Mozilla/5.0"})
+    with urlopen(istek, timeout=25) as cevap:
+        kod = cevap.read().decode("utf-8", errors="ignore")
 
-with urlopen(istek, timeout=25) as cevap:
-    html = cevap.read().decode("utf-8", errors="ignore")
+    bulunan = re.findall(
+        r'.{0,150}(?:ajax|fetch|api/|IlanListe|IlanAra|GetIlan).{0,200}',
+        kod,
+        re.I
+    )
 
-print("Sayfa uzunluğu:", len(html))
-print("Başlık:", html[:500])
-
-class Scriptler(HTMLParser):
-    def handle_starttag(self, tag, attrs):
-        if tag == "script":
-            src = dict(attrs).get("src")
-            if src:
-                print("SCRIPT:", urljoin(adres, src))
-
-parser = Scriptler()
-parser.feed(html)
+    for satir in bulunan[:15]:
+        print("BULUNDU:", satir[:350])
