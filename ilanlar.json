@@ -15,3 +15,4 @@ with open("ilanlar.json", "w", encoding="utf-8") as dosya:
     )
 
 print("NÖBETÇİ güncellendi.")
+            
