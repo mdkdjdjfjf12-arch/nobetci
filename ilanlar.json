@@ -1,18 +1,16 @@
 import json
-from datetime import datetime, timezone
+from pathlib import Path
 
-ilanlar = []
+dosya = Path("ilanlar.json")
 
-with open("ilanlar.json", "w", encoding="utf-8") as dosya:
-    json.dump(
-        {
-            "son_guncelleme": datetime.now(timezone.utc).isoformat(),
-            "ilanlar": ilanlar
-        },
-        dosya,
-        ensure_ascii=False,
-        indent=2
-    )
+if not dosya.exists():
+    raise FileNotFoundError("ilanlar.json bulunamadı")
 
-print("NÖBETÇİ güncellendi.")
+veri = json.loads(dosya.read_text(encoding="utf-8"))
+
+if not isinstance(veri.get("ilanlar"), list):
+    raise ValueError("İlan listesi hatalı")
+
+print("Mevcut ilan sayısı:", len(veri["ilanlar"]))
+print("Dosya korundu.")
             
