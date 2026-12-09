@@ -66,6 +66,15 @@ footer{text-align:center;color:#929bad;font-size:11px;padding:20px}
  <h2 style="margin-top:25px">Güncel ilanlar</h2>
  <div id="list"></div>
  <footer> NÖBETÇİ © 2026<br>Örnek veriler DEMO'dur. Resmî ilan değildir.</footer>
+<section class="sources">
+  <h2>Resmî İlan Kaynakları</h2>
+  <a href="https://kariyerkapisi.gov.tr/" target="_blank">Kariyer Kapısı</a><br>
+  <a href="https://www.ilan.gov.tr/" target="_blank">İlan.gov.tr</a><br>
+  <a href="https://kamuilan.sbb.gov.tr/" target="_blank">Kamu İlan SBB</a><br>
+  <a href="https://www.iskur.gov.tr/" target="_blank">İŞKUR</a><br>
+  <a href="https://www.resmigazete.gov.tr/" target="_blank">Resmî Gazete</a><br>
+  <a href="https://yerelyonetimler.csb.gov.tr/" target="_blank">Yerel Yönetimler</a>
+</section>
 </main>
 
 <nav>
@@ -76,11 +85,7 @@ footer{text-align:center;color:#929bad;font-size:11px;padding:20px}
 </nav>
 
 <script>
-const jobs=[
- {id:1,company:"Örnek Bakanlık",job:"Destek Personeli",city:"Ankara",edu:"Lise",score:65},
- {id:2,company:"Örnek Üniversite",job:"Büro Personeli",city:"Kayseri",edu:"Lisans",score:70},
- {id:3,company:"Örnek Kamu Kurumu",job:"Temizlik Görevlisi",city:"İstanbul",edu:"Lise",score:60}
-];
+const jobs = [];
 
 let favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
 let onlyFav=false;
@@ -124,6 +129,9 @@ function showFav(){onlyFav=true;render()}
 function showAll(){onlyFav=false;render()}
 
 render();
+</script>
+<script>
+  
 </script>
 </body>
 </html>
