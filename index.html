@@ -133,5 +133,15 @@ render();
 <script>
   
 </script>
+<script>
+fetch("ilanlar.json")
+  .then(response => response.json())
+  .then(data => {
+    console.log("İlan verileri:", data.ilanlar);
+  })
+  .catch(error => {
+    console.log("İlanlar yüklenemedi:", error);
+  });
+</script>
 </body>
 </html>
