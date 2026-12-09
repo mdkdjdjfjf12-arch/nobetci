@@ -33,7 +33,7 @@ for js in parser.adresler:
             kod = cevap.read().decode("utf-8", errors="ignore")
 
         eslesmeler = list(re.finditer(
-            r"apiURL|GetIlan|IlanListe|IlanAra|getAsyncFetchResult|/ilan/",
+            r"apiURL|SearchIlanPublic|GetIseAlimPage|ilanObject|searchIlan|fillIseAlimPageAsync",
             kod,
             re.I
         ))
@@ -41,8 +41,8 @@ for js in parser.adresler:
         if eslesmeler:
             print("\nDOSYA:", js)
             for eslesme in eslesmeler[:20]:
-                bas = max(0, eslesme.start() - 150)
-                son = min(len(kod), eslesme.end() + 300)
+                bas = max(0, eslesme.start() - 250)
+                son = min(len(kod), eslesme.end() + 500)
                 print(kod[bas:son])
 
     except Exception as hata:
