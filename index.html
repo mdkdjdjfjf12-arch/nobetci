@@ -99,20 +99,20 @@ function render(){
   (!onlyFav||favorites.includes(j.id))&&
   (j.company+" "+j.job+" "+j.city).toLocaleLowerCase("tr").includes(q)&&
   (!edu||j.edu===edu)&&
-  (!score||score>=j.score)
+  (!score||!j.score||score>=j.score)
  );
 
  document.getElementById("count").textContent=filtered.length;
  document.getElementById("list").innerHTML=filtered.length?
  filtered.map(j=>`
  <div class="card">
-  <span class="tag">DEMO İLAN</span>
+  <span class="tag">${j.score ? "KPSS şartı var" : "KPSS şartı yok / belirtilmemiş"}</span>
   <h3>${j.job}</h3>
   <div class="info">
    🏢 ${j.company}<br>
    📍 ${j.city}<br>
-   🎓 ${j.edu}<br>
-   📊 Örnek KPSS taban şartı: ${j.score}
+   🎓 ${j.edu || "Belirtilmemiş"}<br>
+   📊 ${j.score ? "KPSS taban puanı: "+j.score : "KPSS puan şartı belirtilmemiş"}
   </div>
   <button class="btn" onclick="toggleFav(${j.id})">
    ${favorites.includes(j.id)?"⭐ Favorilerden çıkar":"☆ Favorilere ekle"}
