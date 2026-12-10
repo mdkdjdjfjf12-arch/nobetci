@@ -1,111 +1,164 @@
 
 import json
 import re
-from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 KAYNAK = "https://www.ilan.gov.tr/ilan/kategori/44/kamu-personel-alim-ve-sinavlari"
 
-ANAHTARLAR = [
-    "personel", "memur", "işçi", "isci", "destek",
-    "sözleşmeli", "sozlesmeli", "zabıta", "akademik",
-    "öğretim", "hemşire", "mühendis", "tekniker",
-    "şoför", "temizlik", "güvenlik", "uzman yardımcısı"
-]
-
 def temiz(metin):
-    return re.sub(r"\s+", " ", metin or "").strip()
+    return re.sub(r"[ \t]+", " ", metin or "").strip()
 
-def sayi_bul(metin, desen):
-    eslesme = re.search(desen, metin, re.I)
-    if eslesme:
-        try:
-            return int(eslesme.group(1))
-        except:
-            return None
+def satir_degeri(metin, etiket):
+    satirlar = [temiz(x) for x in metin.splitlines() if temiz(x)]
+
+    for i, satir in enumerate(satirlar):
+        if satir.lower().strip(":") == etiket.lower():
+            if i + 1 < len(satirlar):
+                return satirlar[i + 1]
+
+        if satir.lower().startswith(etiket.lower() + ":"):
+            return temiz(satir.split(":", 1)[1])
+
     return None
+
+def tarih_bul(metin, etiket):
+    sonuc = re.search(
+        etiket + r"\s*[:\-]?\s*(\d{2}\.\d{2}\.\d{4})",
+        metin,
+        re.I
+    )
+    return sonuc.group(1) if sonuc else None
 
 def sartlari_oku(metin):
     kucuk = metin.lower()
 
+    # Şehir
+    sehir = satir_degeri(metin, "Şehir")
+
+    # Kurum
+    kurum = satir_degeri(metin, "İlan Sahibi")
+
+    # Pozisyon tablosu
+    pozisyon = satir_degeri(metin, "POZİSYON")
+    egitim_yazi = satir_degeri(metin, "MEZUNİYET")
+    cinsiyet = satir_degeri(metin, "CİNSİYET")
+    adet_yazi = satir_degeri(metin, "ADET")
+
     # Eğitim
     egitim = None
-    if "ön lisans" in kucuk or "on lisans" in kucuk:
-        egitim = "Ön Lisans"
-    elif "lisans mezunu" in kucuk or "lisans program" in kucuk:
-        egitim = "Lisans"
-    elif "lise mezunu" in kucuk or "ortaöğretim" in kucuk:
+    egitim_kontrol = (egitim_yazi or "").lower()
+
+    if "ortaöğretim" in egitim_kontrol or "lise" in egitim_kontrol:
         egitim = "Lise"
+    elif "ön lisans" in egitim_kontrol:
+        egitim = "Ön Lisans"
+    elif "lisans" in egitim_kontrol:
+        egitim = "Lisans"
 
-    # KPSS
+    if not egitim:
+        if re.search(r"ön lisans mezunu", kucuk):
+            egitim = "Ön Lisans"
+        elif re.search(r"lise ve dengi|ortaöğretim mezunu", kucuk):
+            egitim = "Lise"
+        elif re.search(r"lisans mezunu", kucuk):
+            egitim = "Lisans"
+
+    # Cinsiyet
+    cinsiyet = cinsiyet.title() if cinsiyet else None
+
+    if cinsiyet not in ["Kadın", "Erkek"]:
+        cinsiyet = None
+        if re.search(r"sadece kadın|yalnızca kadın|kadın olmak", kucuk):
+            cinsiyet = "Kadın"
+        elif re.search(r"sadece erkek|yalnızca erkek|erkek olmak", kucuk):
+            cinsiyet = "Erkek"
+
+    # KPSS puan türü
+    tur_eslesme = re.search(r"KPSS\s*\(?\s*(P\d{2})", metin, re.I)
+    kpss_turu = tur_eslesme.group(1).upper() if tur_eslesme else None
+
+    # KPSS en az puanı
     kpss = None
-    desenler = [
-        r"KPSS.{0,100}?(?:P\d{2}\s*)?(?:puanı|puanından|puan)",
-        r"(?:en az|asgari)\s*(\d{2,3})\s*puan",
-        r"KPSS\s*(?:P\d{2})?\s*[:\-]?\s*(\d{2,3})"
-    ]
+    puan_eslesme = re.search(
+        r"KPSS.{0,150}?(?:en az|asgari)\s*(\d{2,3})\s*puan",
+        metin,
+        re.I
+    )
 
-    for desen in desenler:
-        eslesme = re.search(desen, metin, re.I)
-        if eslesme:
-            sayilar = re.findall(r"\b\d{2,3}\b", eslesme.group(0))
-            if sayilar:
-                puan = int(sayilar[-1])
-                if 0 <= puan <= 100:
-                    kpss = puan
-                    break
+    if puan_eslesme:
+        puan = int(puan_eslesme.group(1))
+        if 0 <= puan <= 100:
+            kpss = puan
 
-    # Cinsiyet: yalnızca açıkça belirtilmişse
-    cinsiyet = None
-    if re.search(r"\ yalnızca kadın|sadece kadın|kadın olmak", kucuk):
-        cinsiyet = "Kadın"
-    elif re.search(r"\ yalnızca erkek|sadece erkek|erkek olmak", kucuk):
-        cinsiyet = "Erkek"
-
-    # Yaş sınırları
+    # Yaş
     min_yas = None
     max_yas = None
 
-    yas_eslesme = re.search(
-        r"(\d{2})\s*yaşından\s*(?:gün almamış|küçük)",
+    min_eslesme = re.search(
+        r"(\d{2})\s*yaşını\s*doldurmuş",
         kucuk
     )
-    if yas_eslesme:
-        max_yas = int(yas_eslesme.group(1)) - 1
+    if min_eslesme:
+        min_yas = int(min_eslesme.group(1))
 
-    yas_eslesme = re.search(
-        r"(\d{2})\s*yaşını\s*(?:doldurmuş|tamamlamış)",
+    max_eslesme = re.search(
+        r"(\d{2})\s*yaş(?:ından|ını)\s*"
+        r"(?:gün almamış|küçük|doldurmamış)",
         kucuk
     )
-    if yas_eslesme:
-        min_yas = int(yas_eslesme.group(1))
+    if max_eslesme:
+        max_yas = int(max_eslesme.group(1)) - 1
 
-    # Bölüm bilgisi: ham metinden tahmin etmiyoruz
-    bolum = None
+    # Kontenjan
+    kontenjan = None
+    if adet_yazi:
+        sayi = re.search(r"\d+", adet_yazi)
+        if sayi:
+            kontenjan = int(sayi.group())
 
-    # Sertifika / belge / ehliyet
+    if kontenjan is None:
+        sayi = re.search(
+            r"(\d+)\s*\(\s*iki\s*\)\s*adet",
+            kucuk
+        )
+        if sayi:
+            kontenjan = int(sayi.group(1))
+
+    # Başvuru tarihleri
+    baslangic = tarih_bul(metin, "Başvuru başlangıç tarihi")
+    son_basvuru = tarih_bul(metin, "Son başvuru tarihi")
+
+    # Belge ve ehliyet: yalnızca açık şart varsa
     sertifika = None
     belge = None
     ehliyet = None
 
-    if "sertifika" in kucuk:
+    if re.search(r"sertifikasına sahip olmak|sertifika sahibi olmak", kucuk):
         sertifika = "Var"
-    if "belge" in kucuk:
+
+    if re.search(r"belgesine sahip olmak|belge sahibi olmak", kucuk):
         belge = "Var"
-    if "ehliyet" in kucuk or "sürücü belgesi" in kucuk:
+
+    if re.search(
+        r"sürücü belgesine sahip olmak|ehliyet sahibi olmak|"
+        r"[bce]\s*sınıfı sürücü belgesi",
+        kucuk
+    ):
         ehliyet = "Var"
 
-    # KPSS şartı açıkça yoksa
-    if re.search(r"KPSS\s*şartı\s*aranmamaktadır|KPSS\s*puanı\s*aranmaz", kucuk):
-        kpss = None
-
     return {
+        "kurum_yeni": kurum,
+        "sehir_yeni": sehir,
+        "pozisyon_detayi": pozisyon,
         "egitim": egitim,
         "kpss": kpss,
+        "kpss_turu": kpss_turu,
         "cinsiyet": cinsiyet,
         "min_yas": min_yas,
         "max_yas": max_yas,
-        "bolum": bolum,
+        "kontenjan": kontenjan,
+        "baslangic_tarihi": baslangic,
+        "son_basvuru": son_basvuru,
         "sertifika": sertifika,
         "belge": belge,
         "ehliyet": ehliyet
@@ -120,14 +173,12 @@ with sync_playwright() as p:
     page = browser.new_page(locale="tr-TR")
 
     try:
-        # Önce eski kayıtları yedekle
         try:
             with open("ilanlar.json", encoding="utf-8") as dosya:
                 eski_ilanlar = json.load(dosya).get("ilanlar", [])
-        except:
+        except Exception:
             eski_ilanlar = []
 
-        # İlan bağlantılarını topla
         urls = []
 
         for sayfa_no in range(5):
@@ -136,7 +187,7 @@ with sync_playwright() as p:
             )
 
             page.goto(adres, wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_timeout(3000)
+            page.wait_for_timeout(2500)
 
             bulunan = page.locator("a[href]").evaluate_all("""
                 links => links.map(a => a.href).filter(h =>
@@ -151,45 +202,45 @@ with sync_playwright() as p:
 
         print("Bulunan ilan bağlantısı:", len(urls))
 
-        # Her ilanın kendi sayfasını incele
         for sira, url in enumerate(urls, 1):
             try:
-                page.goto(
-                    url,
-                    wait_until="domcontentloaded",
-                    timeout=60000
-                )
+                page.goto(url, wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(1500)
 
-                metin = temiz(page.locator("body").inner_text())
+                metin = page.locator("body").inner_text()
                 baslik = temiz(page.title())
 
                 if len(metin) < 100:
-                    print("Sayfa metni yetersiz:", url)
+                    print("Metin yetersiz:", url)
                     continue
 
                 sartlar = sartlari_oku(metin)
 
-                # Başlık için sayfa başlığı; bulunamazsa eski kart bilgisi
                 eski = next(
                     (x for x in eski_ilanlar if x.get("url") == url),
                     {}
                 )
 
-                pozisyon = eski.get("pozisyon") or baslik
-                kurum = eski.get("kurum")
-                sehir = eski.get("sehir")
+                pozisyon = (
+                    sartlar["pozisyon_detayi"]
+                    or eski.get("pozisyon")
+                    or baslik
+                )
 
-                ilanlar.append({
+                kurum = sartlar.pop("kurum_yeni") or eski.get("kurum")
+                sehir = sartlar.pop("sehir_yeni") or eski.get("sehir")
+
+                kayit = {
                     "pozisyon": pozisyon,
                     "kurum": kurum,
                     "sehir": sehir,
                     **sartlar,
                     "kaynak": "İlan.gov.tr",
                     "url": url
-                })
+                }
 
-                print(f"{sira}/{len(urls)} incelendi:", pozisyon[:80])
+                ilanlar.append(kayit)
+                print(f"{sira}/{len(urls)} incelendi: {pozisyon[:70]}")
 
             except Exception as hata:
                 print("İlan okunamadı:", url, str(hata))
@@ -200,7 +251,6 @@ with sync_playwright() as p:
     finally:
         browser.close()
 
-# Yeni tarama boşsa eski dosyayı silme
 if ilanlar:
     with open("ilanlar.json", "w", encoding="utf-8") as dosya:
         json.dump(
