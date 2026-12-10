@@ -263,3 +263,4 @@ if ilanlar:
     print("Kaydedilen ilan:", len(ilanlar))
 else:
     print("Yeni ilan çıkarılamadı. Eski dosya korundu.")
+print("NOBETCI_YENI_KOD_2026")
