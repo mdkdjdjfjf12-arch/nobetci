@@ -583,27 +583,52 @@ def ana():
         sayfa = context.new_page()
         baglantilar = []
 
-        for no in range(1, 6):
-            adres = KAYNAK if no == 1 else f"{KAYNAK}?page={no}"
+        # Sabit 5 sayfa sınırı kaldırıldı. Sitenin kendi "sonraki" bağlantısı
+        # takip edilir; aynı sayfaya dönülürse döngü güvenli biçimde durur.
+        ziyaret_edilen_sayfalar = set()
+        liste_adresi = KAYNAK
+        sayfa_no = 0
+        while liste_adresi and liste_adresi not in ziyaret_edilen_sayfalar and sayfa_no < 200:
+            ziyaret_edilen_sayfalar.add(liste_adresi)
+            sayfa_no += 1
             try:
                 sayfa.goto(
-                    adres, wait_until="domcontentloaded", timeout=60000
+                    liste_adresi, wait_until="domcontentloaded", timeout=60000
                 )
-                sayfa.wait_for_timeout(1500)
+                sayfa.wait_for_timeout(1200)
 
                 for link in sayfa.locator("a[href*='/ilan/']").all():
                     href = link.get_attribute("href")
                     baslik = temizle(link.inner_text())
-
                     if not href or not re.search(r"/ilan/\d+", href):
                         continue
-
                     tam_url = urljoin(KAYNAK, href.split("?")[0])
                     if tam_url not in gorulen:
                         gorulen.add(tam_url)
                         baglantilar.append((tam_url, baslik))
+
+                sonraki = None
+                adaylar = sayfa.locator("a[rel='next'], a[aria-label*='Sonraki'], a[title*='Sonraki']")
+                for i in range(adaylar.count()):
+                    href = adaylar.nth(i).get_attribute("href")
+                    if href:
+                        sonraki = urljoin(liste_adresi, href)
+                        break
+                if not sonraki:
+                    for link in sayfa.locator("a[href]").all():
+                        yazi = norm(temizle(link.inner_text()))
+                        aria = norm(link.get_attribute("aria-label") or "")
+                        title = norm(link.get_attribute("title") or "")
+                        if yazi in ("sonraki", "next", ">", "›", "»") or "sonraki sayfa" in aria or "sonraki sayfa" in title:
+                            href = link.get_attribute("href")
+                            if href:
+                                sonraki = urljoin(liste_adresi, href)
+                                break
+                liste_adresi = sonraki if sonraki not in ziyaret_edilen_sayfalar else None
+                print(f"Liste sayfası {sayfa_no}: {len(gorulen)} farklı ilan bağlantısı")
             except Exception as hata:
                 print("Liste sayfası hatası:", hata)
+                break
 
         print("Bulunan bağlantı:", len(baglantilar))
 
@@ -620,8 +645,10 @@ def ana():
                     else liste_basligi
                 )
 
-                if not uygun_ilan(baslik):
-                    print("Atlandı:", baslik)
+                # Bu kategori zaten kamu personel ilanları kategorisi.
+                # Sadece açıkça ihale/iptal/düzeltme/sonuç duyurusu olanları atla.
+                if any(norm(x) in norm(baslik) for x in RED):
+                    print("Personel alımı olmayan duyuru atlandı:", baslik)
                     continue
 
                 metin = sayfa.locator("body").inner_text()
