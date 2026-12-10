@@ -136,6 +136,7 @@ footer{text-align:center;color:#929bad;font-size:11px;padding:20px}
 
  <h2 style="margin-top:25px">Güncel ilanlar</h2>
  <p class="note" id="status">İlanlar yükleniyor...</p>
+ <p class="note">Bazı şartlar ilan metninden otomatik çıkarılamayabilir. Bilgisi bulunmayan ilanlar filtrelerde gizlenmez; kesin şartlar için resmî ilanı açın.</p>
  <div id="list"></div>
 
  <section class="sources">
@@ -182,24 +183,23 @@ function norm(value){
 
 function fieldMatch(value,choice){
  if(!choice) return true;
- if(value===null || value===undefined || value==="") return false;
-
+ // Bilgi çıkarılamadıysa ilanı eleme; şartı resmî metinden kontrol ettir.
+ if(value===null || value===undefined || value==="") return true;
  let v=norm(value);
  let yes=["true","evet","var","isteniyor","zorunlu","gerekli","yes","1"];
  let no=["false","hayir","yok","istenmiyor","zorunlu degil","no","0"];
-
- if(choice==="yes") return yes.includes(v);
- if(choice==="no") return no.includes(v);
- return false;
+ if(choice==="yes") return yes.includes(v) || (!yes.includes(v) && !no.includes(v));
+ if(choice==="no") return no.includes(v) || (!yes.includes(v) && !no.includes(v));
+ return true;
 }
 
 function educationMatch(jobEdu,choice){
  if(!choice) return true;
  let e=norm(jobEdu);
-
- if(!e) return false;
- if(choice==="Lise herhangi") return e.includes("lise");
- return e===norm(choice);
+ if(!e) return true;
+ if(choice==="Lise herhangi") return e.includes("lise") || e.includes("ortaogretim");
+ if(choice==="Ön Lisans") return e.includes("on lisans") || e.includes("onlisans");
+ return e.includes(norm(choice));
 }
 
 function render(){
@@ -219,18 +219,19 @@ function render(){
   const searchText=norm((j.company||"")+" "+(j.job||"")+" "+(j.city||""));
   if(q && !searchText.includes(q)) return false;
   if(edu && !educationMatch(j.edu,edu)) return false;
-  if(department && !norm(j.bolum).includes(department)) return false;
-  if(gender && norm(j.cinsiyet)!==norm(gender)) return false;
+  if(department && j.bolum && !norm(j.bolum).includes(department)) return false;
+  if(gender && j.cinsiyet && norm(j.cinsiyet)!==norm(gender)) return false;
 
   if(age){
    const n=Number(age);
    if(!Number.isFinite(n)) return false;
-   if(j.min_yas==null && j.max_yas==null) return false;
+   // Yaş şartı bilinmiyorsa ilanı gizleme.
    if(j.min_yas!=null && n<Number(j.min_yas)) return false;
    if(j.max_yas!=null && n>Number(j.max_yas)) return false;
   }
 
-  if(score && (j.kpss==null || Number(score)<Number(j.kpss))) return false;
+  // KPSS bilgisi bilinmiyorsa ilanı eleme.
+  if(score && j.kpss!=null && Number(score)<Number(j.kpss)) return false;
   if(certificate && !fieldMatch(j.sertifika,certificate)) return false;
   if(documentChoice && !fieldMatch(j.belge,documentChoice)) return false;
   if(license && !fieldMatch(j.ehliyet,license)) return false;
