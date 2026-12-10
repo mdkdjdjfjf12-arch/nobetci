@@ -24,7 +24,7 @@ jobs:
 
       - name: Playwright kur
         run: |
-          pip install playwright
+          pip install playwright pypdf
           playwright install chromium --with-deps
 
       - name: Gerçek ilan bağlantılarını tara
