@@ -1,8 +1,7 @@
 
 import json
-import os
 import re
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urldefrag
 from playwright.sync_api import sync_playwright
 
 KAYNAKLAR = [
@@ -40,7 +39,6 @@ def ilan_baglantilari(page, kaynak):
 
     page.wait_for_timeout(8000)
 
-    # Sayfanın aşağısına inerek yüklenen içerikleri de getir.
     for _ in range(3):
         page.evaluate(
             "window.scrollTo(0, document.body.scrollHeight)"
@@ -52,12 +50,14 @@ def ilan_baglantilari(page, kaynak):
           .map(a => {
             let metin = a.innerText || a.textContent || '';
             let ust = a.parentElement;
+
             for (let i = 0; i < 2 && ust; i++) {
               if ((ust.innerText || '').length > metin.length) {
                 metin = ust.innerText;
               }
               ust = ust.parentElement;
             }
+
             return {
               href: a.href,
               metin: metin.trim()
@@ -75,6 +75,7 @@ basarili_kaynak = 0
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
+
     page = browser.new_page(
         locale="tr-TR",
         user_agent=(
@@ -92,28 +93,57 @@ with sync_playwright() as p:
 
             for item in baglantilar:
                 adres = urljoin(kaynak["url"], item["href"])
-                metin = re.sub(
-                    r"\\s+", " ", item["metin"]
-                ).strip()
+                adres = urldefrag(adres)[0]
 
                 alan = urlparse(adres).hostname or ""
 
-                if not alan.endswith(kaynak["alan"]):
+                if not (
+                    alan == kaynak["alan"]
+                    or alan.endswith("." + kaynak["alan"])
+                ):
                     continue
 
                 if adres in gorulen:
                     continue
 
+                ham_metin = item["metin"]
+                metin = re.sub(r"\\s+", " ", ham_metin).strip()
+
                 if len(metin) < 8 or len(metin) > 1500:
                     continue
 
-                # Kariyer Kapısı'nın ilan detay bağlantıları.
-                kariyer_detay = (
-                    kaynak["ad"] == "Kariyer Kapısı"
-                    and "ilandetay" in adres.lower()
-                )
+                # Kariyer Kapısı: yalnızca ilan detay sayfaları.
+                if kaynak["ad"] == "Kariyer Kapısı":
+                    if "ilandetay" not in adres.lower():
+                        continue
 
-                if not kariyer_detay and not anahtar_var(metin):
+                # İlan.gov.tr: yalnızca numaralı gerçek ilan sayfaları.
+                elif kaynak["ad"] == "İlan.gov.tr":
+                    yol = urlparse(adres).path
+
+                    if not re.search(r"/ilan/\\d+/", yol):
+                        continue
+
+                    satirlar = [
+                        re.sub(r"\\s+", " ", x).strip()
+                        for x in ham_metin.splitlines()
+                        if x.strip()
+                    ]
+
+                    satirlar = [
+                        x for x in satirlar
+                        if not re.fullmatch(r"(DPB|YOK)\\d+", x)
+                    ]
+
+                    if satirlar:
+                        metin = " — ".join(satirlar)
+
+                # SBB: şimdilik anahtar kelime kontrolü.
+                elif kaynak["ad"] == "Kamu İlan SBB":
+                    if not anahtar_var(metin):
+                        continue
+
+                if len(metin) < 8:
                     continue
 
                 gorulen.add(adres)
@@ -141,7 +171,7 @@ with sync_playwright() as p:
 print("\\nBaşarıyla taranan kaynak:", basarili_kaynak)
 print("Toplam bulunan bağlantı:", len(ilanlar))
 
-# Hiç ilan bulunmazsa eski dosyanın üzerine yazma.
+# Sıfır sonuçta mevcut ilanlar dosyasını silme.
 if ilanlar:
     with open("ilanlar.json", "w", encoding="utf-8") as dosya:
         json.dump(
@@ -150,6 +180,7 @@ if ilanlar:
             ensure_ascii=False,
             indent=2
         )
+
     print("ilanlar.json güncellendi.")
 else:
     print("SIFIR İLAN: Eski ilanlar dosyası korundu.")
