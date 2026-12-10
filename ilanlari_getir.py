@@ -55,13 +55,18 @@ def temizle(s):
 def norm(s):
     s = temizle(s).lower()
     s = unicodedata.normalize("NFKD", s)
-    return "".join(c for c in s if not unicodedata.combining(c))
+    return "".join(
+        c for c in s
+        if not unicodedata.combining(c)
+    )
 
 
 def uygun_ilan(baslik):
     b = norm(baslik)
+
     if any(norm(x) in b for x in RED):
         return False
+
     return any(norm(x) in b for x in KABUL)
 
 
@@ -76,6 +81,7 @@ def tablo_oku(sayfa):
                 temizle(x)
                 for x in satir.locator("th, td").all_inner_texts()
             ]
+
             if any(hucreler):
                 satirlar.append(hucreler)
 
@@ -88,8 +94,10 @@ def tablo_oku(sayfa):
 def baslik_indeksi(basliklar, kelimeler):
     for i, hucre in enumerate(basliklar):
         h = norm(hucre)
+
         if any(norm(k) in h for k in kelimeler):
             return i
+
     return None
 
 
@@ -107,24 +115,23 @@ def tablo_bilgisi(tablolar):
             basliklar = [norm(x) for x in satir]
 
             poz = baslik_indeksi(
-                basliklar,
-                ["pozisyon", "unvan", "kadro"]
+                basliklar, ["pozisyon", "unvan", "kadro"]
             )
+
             adet = baslik_indeksi(
-                basliklar,
-                ["adet", "kontenjan"]
+                basliklar, ["adet", "kontenjan"]
             )
+
             egitim = baslik_indeksi(
-                basliklar,
-                ["mezuniyet", "öğrenim", "eğitim"]
+                basliklar, ["mezuniyet", "öğrenim", "eğitim"]
             )
+
             cinsiyet = baslik_indeksi(
-                basliklar,
-                ["cinsiyet"]
+                basliklar, ["cinsiyet"]
             )
+
             ozel = baslik_indeksi(
-                basliklar,
-                ["özel şart", "açıklama", "niteliği"]
+                basliklar, ["özel şart", "açıklama", "niteliği"]
             )
 
             bulunan = [poz, adet, egitim, cinsiyet, ozel]
@@ -140,10 +147,12 @@ def tablo_bilgisi(tablolar):
 
                 satir_metni = norm(" ".join(hucreler))
 
-                # Tekrar eden tablo başlıklarını atla.
                 if (
                     "pozisyon" in satir_metni
-                    and ("adet" in satir_metni or "cinsiyet" in satir_metni)
+                    and (
+                        "adet" in satir_metni
+                        or "cinsiyet" in satir_metni
+                    )
                 ):
                     continue
 
@@ -158,16 +167,24 @@ def tablo_bilgisi(tablolar):
                 adet_degeri = hucre(adet)
                 ozel_degeri = hucre(ozel)
 
-                # Başlık veya sıra numarası pozisyon olamaz.
                 if pozisyon:
                     p = norm(pozisyon)
+
                     yasak = [
                         "pozisyon", "unvan", "kadro",
                         "hizmet sinifi", "sira no"
                     ]
+
+                    kod_mu = re.fullmatch(
+                        r"[A-Z]{2,5}\d{1,5}",
+                        pozisyon.strip(),
+                        re.I
+                    )
+
                     if (
                         not any(x in p for x in yasak)
                         and not re.fullmatch(r"\d+", pozisyon)
+                        and not kod_mu
                         and not sonuc["pozisyon_detayi"]
                     ):
                         sonuc["pozisyon_detayi"] = pozisyon
@@ -176,6 +193,7 @@ def tablo_bilgisi(tablolar):
                     sonuc["egitim"] = egitim_degeri
 
                 c = norm(cins_degeri)
+
                 if not sonuc["cinsiyet"]:
                     if c == "kadin":
                         sonuc["cinsiyet"] = "Kadın"
@@ -183,7 +201,11 @@ def tablo_bilgisi(tablolar):
                         sonuc["cinsiyet"] = "Erkek"
 
                 if adet_degeri and sonuc["kontenjan"] is None:
-                    m = re.fullmatch(r"\s*(\d{1,4})\s*", adet_degeri)
+                    m = re.fullmatch(
+                        r"\s*(\d{1,4})\s*",
+                        adet_degeri
+                    )
+
                     if m:
                         sonuc["kontenjan"] = int(m.group(1))
 
@@ -195,6 +217,7 @@ def tablo_bilgisi(tablolar):
 
 def pdfleri_oku(sayfa, ilan_url):
     metinler = []
+    gorulen_pdf = set()
 
     for link in sayfa.locator("a[href]").all():
         href = link.get_attribute("href")
@@ -208,20 +231,62 @@ def pdfleri_oku(sayfa, ilan_url):
         if ".pdf" not in adres.lower() and "pdf" not in yazi:
             continue
 
+        if adres in gorulen_pdf:
+            continue
+
+        gorulen_pdf.add(adres)
+
         try:
-            cevap = sayfa.request.get(adres, timeout=30000)
+            cevap = sayfa.request.get(
+                adres,
+                timeout=30000
+            )
+
             if not cevap.ok:
                 continue
 
             okuyucu = PdfReader(BytesIO(cevap.body()))
 
             for pdf_sayfa in okuyucu.pages:
-                metinler.append(pdf_sayfa.extract_text() or "")
+                metinler.append(
+                    pdf_sayfa.extract_text() or ""
+                )
 
         except Exception as hata:
             print("PDF okunamadı:", adres, hata)
 
     return temizle(" ".join(metinler))
+
+
+def egitim_normalize(egitim):
+    if not egitim:
+        return None
+
+    e = norm(egitim)
+
+    if re.search(r"on\s*lisans|iki yillik", e):
+        return "Ön Lisans"
+
+    if re.search(
+        r"ortaogretim|lise|lise mezunu",
+        e
+    ):
+        return "Lise"
+
+    if re.search(
+        r"lisans|dort yillik egitim|"
+        r"en az dort yillik",
+        e
+    ):
+        return "Lisans"
+
+    if re.search(
+        r"ilkogretim|ilkokul|ortaokul",
+        e
+    ):
+        return "İlköğretim"
+
+    return None
 
 
 def egitim_bul(metin):
@@ -230,13 +295,23 @@ def egitim_bul(metin):
     if re.search(r"on\s*lisans|iki yillik", k):
         return "Ön Lisans"
 
-    if re.search(r"ortaogretim|lise mezunu|lise ogrenim", k):
+    if re.search(
+        r"ortaogretim|lise mezunu|lise ogrenim",
+        k
+    ):
         return "Lise"
 
-    if re.search(r"lisans mezunu|lisans ogrenim|lisans duzey", k):
+    if re.search(
+        r"lisans mezunu|lisans ogrenim|"
+        r"lisans duzey|en az dort yillik",
+        k
+    ):
         return "Lisans"
 
-    if re.search(r"ilkogretim|ilkokul|ortaokul", k):
+    if re.search(
+        r"ilkogretim|ilkokul|ortaokul",
+        k
+    ):
         return "İlköğretim"
 
     return None
@@ -246,14 +321,23 @@ def kpss_bul(metin):
     metin = temizle(metin)
     k = norm(metin)
 
-    turler = re.findall(r"\bP\s?(\d{2,3})\b", metin, re.I)
+    turler = re.findall(
+        r"\bP\s?(\d{2,3})\b",
+        metin,
+        re.I
+    )
+
     kpss_turu = "P" + turler[0] if turler else None
 
-    # P94, P93, P48 gibi puan türlerini puan olarak kabul etme.
     desenler = [
-        r"(?:kpss.{0,100}?)(?:en az|asgari|en dusuk)\s*[:\-]?\s*(\d{2,3})\s*puan",
-        r"(?:kpss.{0,100}?)(?:taban puani|taban puan)\s*[:\-]?\s*(\d{2,3})",
+        r"(?:kpss.{0,100}?)(?:en az|asgari|en dusuk)"
+        r"\s*[:\-]?\s*(\d{2,3})\s*puan",
+
+        r"(?:kpss.{0,100}?)(?:taban puani|taban puan)"
+        r"\s*[:\-]?\s*(\d{2,3})",
+
         r"(?:kpss puani)\s*[:\-]?\s*(\d{2,3})(?!\d)",
+
         r"(?:kpss.{0,100}?)(\d{2,3})\s*ve uzeri puan"
     ]
 
@@ -261,8 +345,10 @@ def kpss_bul(metin):
 
     for desen in desenler:
         m = re.search(desen, k, re.I)
+
         if m:
             deger = int(m.group(1))
+
             if 40 <= deger <= 100:
                 puan = deger
                 break
@@ -277,7 +363,8 @@ def yas_bul(metin):
     max_yas = None
 
     if re.search(
-        r"18 yasini doldurmus|18 yasini tamamlamis|18 yasindan buyuk",
+        r"18 yasini doldurmus|18 yasini tamamlamis|"
+        r"18 yasindan buyuk",
         k
     ):
         min_yas = 18
@@ -297,27 +384,36 @@ def yas_bul(metin):
 
 def tarih_bul(metin, etiket):
     m = re.search(
-        etiket + r".{0,180}?(\d{1,2}[./-]\d{1,2}[./-]\d{4})",
+        etiket + r".{0,180}?"
+        r"(\d{1,2}[./-]\d{1,2}[./-]\d{4})",
         metin,
         re.I
     )
+
     return m.group(1) if m else None
 
 
 def saat_bul(metin):
     k = norm(metin)
 
-    # Önce son başvuru ifadesinin yakınındaki saati ara.
+    # Saat yalnızca 09:30 biçiminde kabul edilir.
+    # 28.12.2026 gibi tarihler saat olarak algılanmaz.
     desenler = [
-        r"son basvuru(?: tarihi)?[^.]{0,100}?(\d{1,2}[:.]\d{2})",
-        r"basvurularin son gunu[^.]{0,100}?(\d{1,2}[:.]\d{2})",
-        r"son basvuru saati\s*[:\-]?\s*(\d{1,2}[:.]\d{2})"
+        r"son basvuru(?: tarihi)?[^.]{0,120}?"
+        r"\b([01]?\d|2[0-3]):([0-5]\d)\b",
+
+        r"basvurularin son gunu[^.]{0,120}?"
+        r"\b([01]?\d|2[0-3]):([0-5]\d)\b",
+
+        r"son basvuru saati\s*[:\-]?\s*"
+        r"\b([01]?\d|2[0-3]):([0-5]\d)\b"
     ]
 
     for desen in desenler:
         m = re.search(desen, k, re.I)
+
         if m:
-            return m.group(1).replace(".", ":")
+            return f"{int(m.group(1)):02d}:{m.group(2)}"
 
     return None
 
@@ -326,7 +422,12 @@ def sehir_bul(metin):
     ust = norm(metin).upper()
 
     for sehir in SEHIRLER:
-        if re.search(r"\b" + re.escape(norm(sehir).upper()) + r"\b", ust):
+        aranacak = norm(sehir).upper()
+
+        if re.search(
+            r"\b" + re.escape(aranacak) + r"\b",
+            ust
+        ):
             return sehir
 
     return None
@@ -340,6 +441,7 @@ def kurum_bul(metin):
     )
 
     m = re.search(desen, metin)
+
     return temizle(m.group(1)) if m else None
 
 
@@ -347,13 +449,17 @@ def cinsiyet_bul(metin):
     k = norm(metin)
 
     if re.search(
-        r"sadece kadin|yalnizca kadin|kadin adaylar basvurabilir",
+        r"sadece kadin|yalnizca kadin|"
+        r"kadin adaylar basvurabilir|"
+        r"cinsiyeti kadin|cinsiyet kadin",
         k
     ):
         return "Kadın"
 
     if re.search(
-        r"sadece erkek|yalnizca erkek|erkek adaylar basvurabilir",
+        r"sadece erkek|yalnizca erkek|"
+        r"erkek adaylar basvurabilir|"
+        r"cinsiyeti erkek|cinsiyet erkek",
         k
     ):
         return "Erkek"
@@ -361,7 +467,14 @@ def cinsiyet_bul(metin):
     return None
 
 
-def kayit_olustur(baslik, kurum, sehir, metin, tablolar, url):
+def kayit_olustur(
+    baslik,
+    kurum,
+    sehir,
+    metin,
+    tablolar,
+    url
+):
     tablo = tablo_bilgisi(tablolar)
 
     tablo_metin = " ".join(
@@ -370,47 +483,58 @@ def kayit_olustur(baslik, kurum, sehir, metin, tablolar, url):
         for satir in t
     )
 
-    sart_metin = temizle(metin + " " + tablo_metin)
+    sart_metin = temizle(
+        metin + " " + tablo_metin
+    )
 
-    egitim = tablo["egitim"] or egitim_bul(sart_metin)
+    egitim_ham = (
+        tablo["egitim"]
+        or egitim_bul(sart_metin)
+    )
 
-    if egitim:
-        e = norm(egitim)
-        if "ortaogretim" in e or "lise" in e:
-            egitim = "Lise"
-        elif "on lisans" in e or "onlisans" in e:
-            egitim = "Ön Lisans"
-        elif "lisans" in e:
-            egitim = "Lisans"
+    egitim = egitim_normalize(egitim_ham)
 
     kpss, kpss_turu = kpss_bul(sart_metin)
+
     min_yas, max_yas = yas_bul(sart_metin)
 
-    cinsiyet = tablo["cinsiyet"] or cinsiyet_bul(sart_metin)
+    cinsiyet = (
+        tablo["cinsiyet"]
+        or cinsiyet_bul(sart_metin)
+    )
 
     ozel = norm(tablo["ozel_sart"] or "")
 
     sertifika = (
-        "Var" if re.search(
-            r"sertifika sahibi olmak|sertifikasina sahip olmak",
+        "Var"
+        if re.search(
+            r"sertifika sahibi olmak|"
+            r"sertifikasina sahip olmak",
             ozel
-        ) else None
+        )
+        else None
     )
 
     ehliyet = (
-        "Var" if re.search(
-            r"ehliyet sahibi olmak|surucu belgesi sahibi olmak|"
+        "Var"
+        if re.search(
+            r"ehliyet sahibi olmak|"
+            r"surucu belgesi sahibi olmak|"
             r"b sinifi surucu belgesi",
             ozel
-        ) else None
+        )
+        else None
     )
 
     belge = (
-        "Var" if re.search(
-            r"mesleki belge sahibi olmak|ustalik belgesi|"
+        "Var"
+        if re.search(
+            r"mesleki belge sahibi olmak|"
+            r"ustalik belgesi|"
             r"yetki belgesi sahibi olmak",
             ozel
-        ) else None
+        )
+        else None
     )
 
     return {
@@ -464,7 +588,11 @@ def ana():
         baglantilar = []
 
         for no in range(1, 6):
-            adres = KAYNAK if no == 1 else f"{KAYNAK}?page={no}"
+            adres = (
+                KAYNAK
+                if no == 1
+                else f"{KAYNAK}?page={no}"
+            )
 
             try:
                 sayfa.goto(
@@ -472,20 +600,32 @@ def ana():
                     wait_until="domcontentloaded",
                     timeout=60000
                 )
+
                 sayfa.wait_for_timeout(1500)
 
-                for link in sayfa.locator("a[href*='/ilan/']").all():
+                for link in sayfa.locator(
+                    "a[href*='/ilan/']"
+                ).all():
+
                     href = link.get_attribute("href")
                     baslik = temizle(link.inner_text())
 
-                    if not href or not re.search(r"/ilan/\d+", href):
+                    if not href or not re.search(
+                        r"/ilan/\d+",
+                        href
+                    ):
                         continue
 
-                    tam_url = urljoin(KAYNAK, href.split("?")[0])
+                    tam_url = urljoin(
+                        KAYNAK,
+                        href.split("?")[0]
+                    )
 
                     if tam_url not in gorulen:
                         gorulen.add(tam_url)
-                        baglantilar.append((tam_url, baslik))
+                        baglantilar.append(
+                            (tam_url, baslik)
+                        )
 
             except Exception as hata:
                 print("Liste sayfası hatası:", hata)
@@ -499,10 +639,13 @@ def ana():
                     wait_until="domcontentloaded",
                     timeout=60000
                 )
+
                 sayfa.wait_for_timeout(1000)
 
                 baslik = (
-                    temizle(sayfa.locator("h1").first.inner_text())
+                    temizle(
+                        sayfa.locator("h1").first.inner_text()
+                    )
                     if sayfa.locator("h1").count()
                     else liste_basligi
                 )
@@ -511,11 +654,20 @@ def ana():
                     print("Atlandı:", baslik)
                     continue
 
-                metin = temizle(sayfa.locator("body").inner_text())
-                tablolar = tablo_oku(sayfa)
-                pdf_metni = pdfleri_oku(sayfa, url)
+                metin = temizle(
+                    sayfa.locator("body").inner_text()
+                )
 
-                tum_metin = temizle(metin + " " + pdf_metni)
+                tablolar = tablo_oku(sayfa)
+
+                pdf_metni = pdfleri_oku(
+                    sayfa,
+                    url
+                )
+
+                tum_metin = temizle(
+                    metin + " " + pdf_metni
+                )
 
                 kayit = kayit_olustur(
                     baslik,
@@ -527,14 +679,24 @@ def ana():
                 )
 
                 ilanlar.append(kayit)
+
                 print("Kaydedildi:", baslik)
 
             except Exception as hata:
-                print("İlan okunamadı:", url, hata)
+                print(
+                    "İlan okunamadı:",
+                    url,
+                    hata
+                )
 
         tarayici.close()
 
-    with open(CIKTI, "w", encoding="utf-8") as dosya:
+    with open(
+        CIKTI,
+        "w",
+        encoding="utf-8"
+    ) as dosya:
+
         json.dump(
             {"ilanlar": ilanlar},
             dosya,
@@ -542,7 +704,10 @@ def ana():
             indent=2
         )
 
-    print("Toplam kaydedilen ilan:", len(ilanlar))
+    print(
+        "Toplam kaydedilen ilan:",
+        len(ilanlar)
+    )
 
 
 if __name__ == "__main__":
