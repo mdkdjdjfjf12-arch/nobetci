@@ -112,22 +112,20 @@ def tablo_bilgisi(tablolar):
 
     for tablo in tablolar:
         for i, satir in enumerate(tablo):
-            basliklar = [norm(x) for x in satir]
-
             poz = baslik_indeksi(
-                basliklar, ["pozisyon", "unvan", "kadro"]
+                satir, ["pozisyon", "unvan", "kadro"]
             )
             adet = baslik_indeksi(
-                basliklar, ["adet", "kontenjan"]
+                satir, ["adet", "kontenjan", "kişi sayısı"]
             )
             egitim = baslik_indeksi(
-                basliklar, ["mezuniyet", "öğrenim", "eğitim"]
+                satir, ["mezuniyet", "öğrenim", "eğitim"]
             )
             cinsiyet = baslik_indeksi(
-                basliklar, ["cinsiyet"]
+                satir, ["cinsiyet"]
             )
             ozel = baslik_indeksi(
-                basliklar, ["özel şart", "açıklama", "niteliği"]
+                satir, ["özel şart", "açıklama", "niteliği"]
             )
 
             bulunan = [poz, adet, egitim, cinsiyet, ozel]
@@ -137,20 +135,6 @@ def tablo_bilgisi(tablolar):
 
             for veri in tablo[i + 1:]:
                 hucreler = [temizle(x) for x in veri]
-
-                if not hucreler:
-                    continue
-
-                satir_metni = norm(" ".join(hucreler))
-
-                if (
-                    "pozisyon" in satir_metni
-                    and (
-                        "adet" in satir_metni
-                        or "cinsiyet" in satir_metni
-                    )
-                ):
-                    continue
 
                 def hucre(indeks):
                     if indeks is not None and indeks < len(hucreler):
@@ -167,7 +151,7 @@ def tablo_bilgisi(tablolar):
                     p = norm(pozisyon)
 
                     kod_mu = re.fullmatch(
-                        r"[A-Z]{2,5}\d{1,5}",
+                        r"[A-ZÇĞİÖŞÜ]{2,8}[-/]?\d{1,5}",
                         pozisyon.strip(),
                         re.I
                     )
@@ -237,12 +221,15 @@ def pdfleri_oku(sayfa, ilan_url):
             okuyucu = PdfReader(BytesIO(cevap.body()))
 
             for pdf_sayfa in okuyucu.pages:
-                metinler.append(pdf_sayfa.extract_text() or "")
+                sayfa_metni = pdf_sayfa.extract_text() or ""
+                if sayfa_metni.strip():
+                    metinler.append(sayfa_metni)
 
         except Exception as hata:
             print("PDF okunamadı:", adres, hata)
 
-    return temizle(" ".join(metinler))
+    # ÖNEMLİ: Satır sonlarını koru.
+    return "\n".join(metinler)
 
 
 def egitim_normalize(egitim):
@@ -306,33 +293,32 @@ def egitim_bul(metin):
 
 
 def kpss_bul(metin):
-    metin = temizle(metin)
     k = norm(metin)
 
     turler = re.findall(
         r"\bP\s?(\d{2,3})\b",
-        metin,
+        k,
         re.I
     )
 
     kpss_turu = "P" + turler[0] if turler else None
 
     desenler = [
-        r"(?:kpss.{0,100}?)(?:en az|asgari|en dusuk)"
+        r"kpss.{0,120}?(?:en az|asgari|en dusuk)"
         r"\s*[:\-]?\s*(\d{2,3})\s*puan",
 
-        r"(?:kpss.{0,100}?)(?:taban puani|taban puan)"
+        r"kpss.{0,120}?(?:taban puani|taban puan)"
         r"\s*[:\-]?\s*(\d{2,3})",
 
-        r"(?:kpss puani)\s*[:\-]?\s*(\d{2,3})(?!\d)",
+        r"kpss puani\s*[:\-]?\s*(\d{2,3})(?!\d)",
 
-        r"(?:kpss.{0,100}?)(\d{2,3})\s*ve uzeri puan"
+        r"kpss.{0,120}?(\d{2,3})\s*ve uzeri puan"
     ]
 
     puan = None
 
     for desen in desenler:
-        m = re.search(desen, k, re.I)
+        m = re.search(desen, k, re.I | re.S)
 
         if m:
             deger = int(m.group(1))
@@ -351,39 +337,47 @@ def yas_bul(metin):
     max_yas = None
 
     if re.search(
-        r"18 yasini doldurmus|18 yasini tamamlamis|"
-        r"18 yasindan buyuk",
+        r"18\s*yasini\s*(?:doldurmus|tamamlamis)|"
+        r"18\s*yasindan\s*buyuk|"
+        r"18\s*yasini\s*doldurmak",
         k
     ):
         min_yas = 18
 
-    m = re.search(
-        r"(\d{2})\s*yasindan gun almamis|"
-        r"(\d{2})\s*yasini doldurmamis",
-        k
-    )
+    desenler = [
+        r"(\d{2})\s*yasindan\s*gun\s*almamis",
+        r"(\d{2})\s*yasini\s*doldurmamis",
+        r"(\d{2})\s*yasini\s*bitirmemis",
+        r"(\d{2})\s*yasa\s*girmemis"
+    ]
 
-    if m:
-        sinir = int(m.group(1) or m.group(2))
-        max_yas = sinir - 1
+    for desen in desenler:
+        m = re.search(desen, k)
+
+        if m:
+            sinir = int(m.group(1))
+            max_yas = sinir - 1
+            break
 
     return min_yas, max_yas
 
 
 def tarih_bul(metin, etiket):
+    k = norm(metin)
+    etiket = norm(etiket)
+
     m = re.search(
-        etiket + r".{0,180}?"
+        etiket + r".{0,220}?"
         r"(\d{1,2}[./-]\d{1,2}[./-]\d{4})",
-        metin,
-        re.I
+        k,
+        re.I | re.S
     )
 
     return m.group(1) if m else None
 
 
 def saat_bul(metin):
-    # Önce tarihleri tamamen çıkar.
-    # Böylece 28.12.2026 gibi tarihler saat olarak okunamaz.
+    # Tarihleri saat aramasından çıkar.
     saat_metni = re.sub(
         r"\b\d{1,2}[./-]\d{1,2}[./-]\d{4}\b",
         " ",
@@ -392,19 +386,22 @@ def saat_bul(metin):
 
     k = norm(saat_metni)
 
-    desenler = [
-        r"son basvuru(?: tarihi)?[^.\n]{0,180}?"
-        r"(?:saat\s*)?\b([01]?\d|2[0-3])[:.]([0-5]\d)\b",
-
-        r"basvurularin son gunu[^.\n]{0,180}?"
-        r"(?:saat\s*)?\b([01]?\d|2[0-3])[:.]([0-5]\d)\b",
-
-        r"son basvuru saati\s*[:\-]?\s*"
-        r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\b"
+    etiketler = [
+        r"son basvuru(?: tarihi)?",
+        r"basvurularin son gunu",
+        r"son basvuru saati",
+        r"basvurularin sona erecegi tarih"
     ]
 
-    for desen in desenler:
-        m = re.search(desen, k, re.I)
+    for etiket in etiketler:
+        desen = (
+            etiket +
+            r".{0,250}?"
+            r"(?:saat\s*)?"
+            r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\b"
+        )
+
+        m = re.search(desen, k, re.I | re.S)
 
         if m:
             return f"{int(m.group(1)):02d}:{m.group(2)}"
@@ -442,22 +439,29 @@ def kurum_bul(metin):
 def cinsiyet_bul(metin):
     k = norm(metin)
 
-    if re.search(
+    kadin = re.search(
         r"sadece kadin|yalnizca kadin|"
         r"kadin adaylar basvurabilir|"
         r"cinsiyeti kadin|cinsiyet kadin|"
-        r"kadin personel alinacaktir",
+        r"kadin personel alinacaktir|"
+        r"kadin olmak|kadın",
         k
-    ):
-        return "Kadın"
+    )
 
-    if re.search(
+    erkek = re.search(
         r"sadece erkek|yalnizca erkek|"
         r"erkek adaylar basvurabilir|"
         r"cinsiyeti erkek|cinsiyet erkek|"
-        r"erkek personel alinacaktir",
+        r"erkek personel alinacaktir|"
+        r"erkek olmak",
         k
-    ):
+    )
+
+    # İki cinsiyet de geçiyorsa yanlış seçim yapma.
+    if kadin and not erkek:
+        return "Kadın"
+
+    if erkek and not kadin:
         return "Erkek"
 
     return None
@@ -473,17 +477,18 @@ def kayit_olustur(
 ):
     tablo = tablo_bilgisi(tablolar)
 
-    tablo_metin = " ".join(
+    tablo_metin = "\n".join(
         " ".join(satir)
         for t in tablolar
         for satir in t
     )
 
-    sart_metin = temizle(
-        metin + " " + tablo_metin
-    )
+    # Satır sonlarını koruyarak birleştir.
+    sart_metin = "\n".join([
+        metin or "",
+        tablo_metin or ""
+    ])
 
-    # Tablo hücresinden eğitim çıkarılamazsa tüm ilan metnine bak.
     egitim = (
         egitim_normalize(tablo["egitim"])
         or egitim_bul(sart_metin)
@@ -547,16 +552,16 @@ def kayit_olustur(
         "kontenjan": tablo["kontenjan"],
         "baslangic_tarihi": tarih_bul(
             sart_metin,
-            r"(?:başvuru başlangıç tarihi|başvuruların başlangıcı)"
+            r"(?:basvuru baslangic tarihi|basvurularin baslangici)"
         ),
         "son_basvuru": tarih_bul(
             sart_metin,
-            r"(?:son başvuru tarihi|son başvuru|başvuruların son günü)"
+            r"(?:son basvuru tarihi|son basvuru|basvurularin son gunu)"
         ),
         "son_basvuru_saati": saat_bul(sart_metin),
         "sonuc_tarihi": tarih_bul(
             sart_metin,
-            r"(?:sonuç tarihi|sonuçların açıklanacağı tarih)"
+            r"(?:sonuc tarihi|sonuclarin aciklanacagi tarih)"
         ),
         "sertifika": sertifika,
         "belge": belge,
@@ -649,9 +654,8 @@ def ana():
                     print("Atlandı:", baslik)
                     continue
 
-                metin = temizle(
-                    sayfa.locator("body").inner_text()
-                )
+                # HTML metnini ayrı tut.
+                metin = sayfa.locator("body").inner_text()
 
                 tablolar = tablo_oku(sayfa)
 
@@ -660,9 +664,8 @@ def ana():
                     url
                 )
 
-                tum_metin = temizle(
-                    metin + " " + pdf_metni
-                )
+                # PDF satır sonlarını kaybetme.
+                tum_metin = (metin or "") + "\n" + (pdf_metni or "")
 
                 kayit = kayit_olustur(
                     baslik,
