@@ -1,283 +1,373 @@
 {
   "ilanlar": [
     {
-      "pozisyon": "Tüm İlanlar  \nKurumsal\nDestek\nİletişim\nÜye OlGiriş Yap",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/"
-    },
-    {
-      "pozisyon": "Tüm İlanlar  \nKurumsal\nDestek\nİletişim\nÜye OlGiriş Yap",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/tum-ilanlar"
-    },
-    {
-      "pozisyon": "PERSONEL ALIMI",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/tum-ilanlar/personel-alimi?ats=5"
-    },
-    {
-      "pozisyon": "Kamu-Akademik Personel (159)",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/kategori/8/kamu-akademik-personel?ats=5"
-    },
-    {
-      "pozisyon": "Tüm İlanlar  \nKurumsal\nDestek\nİletişim\nÜye OlGiriş Yap",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/kurumsal-basin-ilan-kurumu"
-    },
-    {
-      "pozisyon": "Tüm İlanlar  \nKurumsal\nDestek\nİletişim\nÜye OlGiriş Yap",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/yardim-nasil-uye-olurum"
-    },
-    {
-      "pozisyon": "Tüm İlanlar  \nKurumsal\nDestek\nİletişim\nÜye OlGiriş Yap",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/iletisim-genel-mudurluk"
-    },
-    {
-      "pozisyon": "TÜM İLANLAR\n İCRA\n İHALE\n TEBLİGAT\n PERSONEL ALIMI",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/tum-ilanlar/icra?ats=2"
-    },
-    {
-      "pozisyon": "TÜM İLANLAR\n İCRA\n İHALE\n TEBLİGAT\n PERSONEL ALIMI",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/tum-ilanlar/ihale?ats=3"
-    },
-    {
-      "pozisyon": "TÜM İLANLAR\n İCRA\n İHALE\n TEBLİGAT\n PERSONEL ALIMI",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/tum-ilanlar/tebligat?ats=4"
-    },
-    {
-      "pozisyon": "Kamu-Akademik Personel (159)\nKamu Personel Alım ve Sınavları (62)\nAkademik Personel Alımları (97)",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/kategori/8/kamu-akademik-personel?currentPage=0"
-    },
-    {
-      "pozisyon": "Kamu Personel Alım ve Sınavları (62)\nAkademik Personel Alımları (97)",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/kategori/44/kamu-personel-alim-ve-sinavlari?currentPage=0"
-    },
-    {
-      "pozisyon": "Kamu Personel Alım ve Sınavları (62)\nAkademik Personel Alımları (97)",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/kategori/73/akademik-personel-alimlari?currentPage=0"
-    },
-    {
-      "pozisyon": "SİNOP ÜNİVERSİTESİ REKTÖRLÜĞÜ\nSinop Üniversitesi Rektörlüğünden Öğretim Elemanı Alım İlanı\nYOK853808\nSİNOP",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/2321038/kamu-akademik-personel-akademik-personel-alimlari-sinop%C2%A0universitesi%C2%A0rektorlugunden-ogretim-elemani-alim-ilani"
-    },
-    {
-      "pozisyon": "SİNOP ÜNİVERSİTESİ REKTÖRLÜĞÜ\nSinop Üniversitesi Rektörlüğünden Öğretim Üyesi Alım İlanı\nYOK853807\nSİNOP",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/2321025/kamu-akademik-personel-akademik-personel-alimlari-sinop%C2%A0universitesi%C2%A0rektorlugunden-ogretim-uyesi-alim-ilani"
-    },
-    {
-      "pozisyon": "KOCAELİ SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ REKTÖRLÜĞÜ\nKocaeli Sağlık ve Teknoloji Üniversitesi Rektörlüğünden Öğretim Elemanı Alım İlanı\nYOK853806\nKOCAELİ",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/2320976/kamu-akademik-personel-akademik-personel-alimlari-kocaeli%C2%A0saglik%C2%A0ve%C2%A0teknoloji%C2%A0universitesi%C2%A0rektorlugunden-ogretim-elemani-alim-ilani"
-    },
-    {
-      "pozisyon": "KOCAELİ SAĞLIK VE TEKNOLOJİ ÜNİVERSİTESİ REKTÖRLÜĞÜ\nKocaeli Sağlık ve Teknoloji Üniversitesi Rektörlüğünden Öğretim Üyesi Alım İlanı\nYOK853805\nKOCAELİ",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/2320969/kamu-akademik-personel-akademik-personel-alimlari-kocaeli%C2%A0saglik%C2%A0ve%C2%A0teknoloji%C2%A0universitesi%C2%A0rektorlugunden-ogretim-uyesi-alim-ilani"
-    },
-    {
-      "pozisyon": "NÜKLEER DÜZENLEME KURUMU\nNükleer Düzenleme Kurumundan Personel Alım İlanı\nDPB845653\nANKARA",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
       "url": "https://www.ilan.gov.tr/ilan/2320958/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-nukleer%C2%A0duzenleme%C2%A0kurumundan-personel-alim-ilani"
     },
     {
-      "pozisyon": "BOZKÖY BELEDİYE BŞK.\nNiğde İli Bozköy Belediye Başkanlığından Zabıta Memuru Alım İlanı\nDPB845652\nNİĞDE",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
       "url": "https://www.ilan.gov.tr/ilan/2320946/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-nigde%C2%A0ili%C2%A0bozkoy%C2%A0belediye%C2%A0baskanligindan-zabita-memuru-alim-ilani"
     },
     {
-      "pozisyon": "SAFRANBOLU BELEDİYE BAŞKANLIĞI\nKarabük İli Safranbolu Belediye Başkanlığından Sözleşmeli Personel Alım İlanı\nDPB845651\nKARABÜK",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
       "url": "https://www.ilan.gov.tr/ilan/2320918/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-karabuk%C2%A0ili%C2%A0safranbolu%C2%A0belediye%C2%A0baskanligindan-sozlesmeli-personel-alim-ilani"
     },
     {
-      "pozisyon": "İSTANBUL SAĞLIK VE SOSYAL BİLİMLER MESLEK YÜKSEKOKULU\nİstanbul Sağlık ve Sosyal Bilimler MYO Müdürlüğü Öğretim Görevlisi Alım İlanı\nYOK853802\nİSTANBUL",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
-      "egitim": null,
-      "kpss": null,
-      "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/ilan/2320903/kamu-akademik-personel-akademik-personel-alimlari-istanbul-saglik-ve-sosyal-bilimler-myo-mudurlugu-ogretim-gorevlisi-alim-ilani"
-    },
-    {
-      "pozisyon": "BURSA TEKNİK ÜNİVERSİTESİ REKTÖRLÜĞÜ\nBursa Teknik Üniversitesi Rektörlüğü Sözleşmeli Personel Alım İlanı\nDPB845650\nBURSA",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
       "url": "https://www.ilan.gov.tr/ilan/2320896/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-bursa-teknik-universitesi-rektorlugu-sozlesmeli-personel-alim-ilani"
     },
     {
-      "pozisyon": "Türkiye’nin İlan Portalı ilan.gov.tr  Sosyal Medya Yönetim İlkeleri  Resmi İlan Tarihçesi  Resmi İlan Türleri  İstatistikler  Sıkça Sorulan Sorular",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/kurumsal-turkiyenin-i%CC%87lan-portali-ilan-gov-tr"
+      "url": "https://www.ilan.gov.tr/ilan/2319341/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-munzur-universitesi-rektorlugu-sozlesmeli-personel-alim-ilani"
     },
     {
-      "pozisyon": "Türkiye’nin İlan Portalı ilan.gov.tr  Sosyal Medya Yönetim İlkeleri  Resmi İlan Tarihçesi  Resmi İlan Türleri  İstatistikler  Sıkça Sorulan Sorular",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/kurumsal-sosyal-medya-yonetim-i%CC%87lkeleri"
+      "url": "https://www.ilan.gov.tr/ilan/2318538/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-mufettis-yardimciligi-giris-sinavi-duyurusu"
     },
     {
-      "pozisyon": "Türkiye’nin İlan Portalı ilan.gov.tr  Sosyal Medya Yönetim İlkeleri  Resmi İlan Tarihçesi  Resmi İlan Türleri  İstatistikler  Sıkça Sorulan Sorular",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/kurumsal-resmi-i%CC%87lan-tarihcesi"
+      "url": "https://www.ilan.gov.tr/ilan/2319321/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-istanbul%C2%A0ili%C2%A0zeytinburnu%C2%A0belediye%C2%A0baskanligindan-zabita-memuru-alim-ilani"
     },
     {
-      "pozisyon": "Türkiye’nin İlan Portalı ilan.gov.tr  Sosyal Medya Yönetim İlkeleri  Resmi İlan Tarihçesi  Resmi İlan Türleri  İstatistikler  Sıkça Sorulan Sorular",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/kurumsal-icra-ilanlari"
+      "url": "https://www.ilan.gov.tr/ilan/2317794/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-tcdd-isletmesi-genel-mudurlugu-mufettis-yardimcisi-alim-ilani"
     },
     {
-      "pozisyon": "Türkiye’nin İlan Portalı ilan.gov.tr  Sosyal Medya Yönetim İlkeleri  Resmi İlan Tarihçesi  Resmi İlan Türleri  İstatistikler  Sıkça Sorulan Sorular",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/rapor-basin-calisanlari-i%CC%87statistikleri"
+      "url": "https://www.ilan.gov.tr/ilan/2317758/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-kultur%C2%A0ve%C2%A0turizm%C2%A0bakanligindan-sozlesmeli-restorator-alim-ilani"
     },
     {
-      "pozisyon": "Türkiye’nin İlan Portalı ilan.gov.tr  Sosyal Medya Yönetim İlkeleri  Resmi İlan Tarihçesi  Resmi İlan Türleri  İstatistikler  Sıkça Sorulan Sorular",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/yardim-sss"
+      "url": "https://www.ilan.gov.tr/ilan/2317757/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-sivas-bilim-ve-teknoloji-universitesi-rektorlugu-sozlesmeli-personel-alim-ilani"
     },
     {
-      "pozisyon": "Kullanım Koşulları  Kişisel Veriler (KVKK) Başvurusu  Bilgi Edinme Başvurusu",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/kullanim-kullanim-kosullari"
+      "url": "https://www.ilan.gov.tr/ilan/2315317/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-ilk-defa-atanmak-uzere-memur-alim-ilani"
     },
     {
-      "pozisyon": "Kullanım Koşulları  Kişisel Veriler (KVKK) Başvurusu  Bilgi Edinme Başvurusu",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "Nükleer Düzenleme Kurumundan Personel Alım İlanı",
+      "kurum": "NÜKLEER DÜZENLEME KURUMU",
+      "sehir": "ANTALYA",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/kullanim-kvkk-form"
+      "url": "https://www.ilan.gov.tr/ilan/2317721/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-alanya%C2%A0alaaddin%C2%A0keykubat%C2%A0universitesi%C2%A0rektorlugunden-sozlesmeli-personel-alim-ilani"
     },
     {
-      "pozisyon": "Kullanım Koşulları  Kişisel Veriler (KVKK) Başvurusu  Bilgi Edinme Başvurusu",
-      "kurum": "İlan.gov.tr",
-      "sehir": null,
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
       "egitim": null,
       "kpss": null,
       "kaynak": "İlan.gov.tr",
-      "url": "https://www.ilan.gov.tr/kullanim-bilgi-edinme"
+      "url": "https://www.ilan.gov.tr/ilan/2316219/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-t-c-istanbul-universitesi-cerrahpasa-rektorlugu-sozlesmeli-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2316170/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-duzeltme-ilani-mucur-belediye-baskanligi-"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2316160/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-gerede-belediye-baskanligi-zabita-memuru-alim-ilani"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2316148/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-ankara-kalkinma-ajansi-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2316149/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-tarim%C2%A0ve%C2%A0orman%C2%A0bakanligindan-uzman-yardimcisi-alim-ilani"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2316143/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-karayollari%C2%A0genel%C2%A0mudurlugunden-mufettis-yardimcisi-alim-ilani"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2314368/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-selcuk-universitesi-rektorlugu-sozlesmeli-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2314360/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-doga-koruma-milli-parklar-genel-mudurlugu-sozlesmeli-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2314171/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-kuzey-anadolu-kalkinma-ajansi-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2312517/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-karayollari-genel-mudurlugu-sozlesmeli-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2309962/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-bireysel-danismanlik-hizmeti-alinacaktir"
+    },
+    {
+      "pozisyon": "T.C. İstanbul Üniversitesi Cerrahpaşa Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "İSTANBUL ÜNİVERSİTESİ-CERRAHPAŞA REKTÖRLÜĞÜ",
+      "sehir": "İZMİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2312484/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-duzeltme-ilani-izmir-ili-bergama-belediye-baskanligi-"
+    },
+    {
+      "pozisyon": "Kırşehir İli Mucur Belediye Başkanlığından Memur Alım İlanı",
+      "kurum": "MUCUR BELEDİYE BAŞKANLIĞI",
+      "sehir": "KIRŞEHİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2312483/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-kirsehir%C2%A0ili%C2%A0mucur%C2%A0belediye%C2%A0baskanligindan-memur-alim-ilani"
+    },
+    {
+      "pozisyon": "Türk Mühendis ve Mimar Odaları Birliği Orman Mühendisleri Odasından Serbest Meslek Mensupluğu Sınav İlanı",
+      "kurum": "TMMOB ORMAN MÜHENDİSLERİ ODASI GENEL MERKEZİ",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2309323/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-turk%C2%A0muhendis%C2%A0ve%C2%A0mimar%C2%A0odalari%C2%A0birligi%C2%A0orman%C2%A0muhendisleri%C2%A0odasindan-serbest-meslek-mensuplugu-sinav-ilani"
+    },
+    {
+      "pozisyon": "Bandırma Onyedi Eylül Üniversitesi Rektörlüğünden Sözleşmeli Personel Alım İlanı",
+      "kurum": "BANDIRMA ONYEDİ EYLÜL ÜNİVERSİTESİ REKTÖRLÜĞÜ",
+      "sehir": "BALIKESİR",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2308098/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-bandirma%C2%A0onyedi%C2%A0eylul%C2%A0universitesi%C2%A0rektorlugunden-sozlesmeli-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "Türk-Alman Üniversitesi Rektörlüğünden Sözleşmeli Bilişim Personeli Alım İlanı",
+      "kurum": "TÜRK-ALMAN ÜNİVERSİTESİ REKTÖRLÜĞÜ",
+      "sehir": "İSTANBUL",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2308078/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-turk-alman%C2%A0universitesi%C2%A0rektorlugunden-sozlesmeli-bilisim-personeli-alim-ilani"
+    },
+    {
+      "pozisyon": "Hakimler ve Savcılar Kurulu Personel Alım İlanı",
+      "kurum": "HAKİMLER VE SAVCILAR KURULU",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2307876/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-hakimler-ve-savcilar-kurulu-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2307835/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-bursa-buyuksehir-belediye-baskanligi-zabita-memuru-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2307820/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-basyayla-belediye-baskanligi-memur-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2305859/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-selcuk-universitesi-rektorlugu-sozlesmeli-bilisim-personeli-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2305858/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-iptal-ilani-bozkoy-belediye-baskanligi-"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2305857/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-disisleri-bakanligi-avrupa-birligi-baskanligi-sozlesmeli-destek-personeli-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2304234/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-tarim-ve-orman-bakanligi-turkiye-su-enstitusu-baskanligi-sozlesmeli-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2304217/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-ozburun-belediye-baskanligi-surekli-isci-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2304216/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-mersin-universitesi-rektorlugu-sozlesmeli-bilisim-personeli-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2302683/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-rekabet-kurumu-baskanligindan-uzman-yardimcisi-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2301151/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-kultur-ve-turizm-bakanligi-kultur-ve-turizm-uzman-yardimciligi-yarisma-sinav-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2299814/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-icisleri-bakanligi-1170-sozlesmeli-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "Bursa Büyükşehir Belediye Başkanlığı Zabıta Memuru Alım İlanı",
+      "kurum": "BURSA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞI",
+      "sehir": "ANKARA",
+      "egitim": null,
+      "kpss": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2293975/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-icisleri-bakanligi-kaymakam-adayligi-sinav-ilani"
     }
   ]
 }
