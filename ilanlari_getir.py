@@ -1,10 +1,17 @@
 
 import json
 import re
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 KAYNAK = "https://www.ilan.gov.tr/ilan/kategori/44/kamu-personel-alim-ve-sinavlari"
+
+ANAHTARLAR = [
+    "personel", "memur", "işçi", "isci", "destek",
+    "sözleşmeli", "sozlesmeli", "zabıta", "akademik",
+    "öğretim", "hemşire", "mühendis", "tekniker",
+    "şoför", "temizlik", "güvenlik", "uzman yardımcısı"
+]
 
 ilanlar = []
 gorulen = set()
@@ -14,41 +21,75 @@ with sync_playwright() as p:
     page = browser.new_page(locale="tr-TR")
 
     try:
-        page.goto(KAYNAK, wait_until="domcontentloaded", timeout=60000)
-        page.wait_for_timeout(7000)
-
-        # Sayfa numaralarını dolaş.
         for sayfa_no in range(5):
-            if sayfa_no > 0:
-                adres = KAYNAK + f"?currentPage={sayfa_no}"
-                page.goto(adres, wait_until="domcontentloaded", timeout=60000)
-                page.wait_for_timeout(4000)
+            adres = KAYNAK if sayfa_no == 0 else (
+                KAYNAK + f"?currentPage={sayfa_no}"
+            )
 
-            baglantilar = page.locator("a[href]").evaluate_all("""
-                els => els.map(a => {
+            page.goto(
+                adres,
+                wait_until="domcontentloaded",
+                timeout=60000
+            )
+            page.wait_for_timeout(5000)
+
+            kartlar = page.locator("a[href]").evaluate_all("""
+                anchors => anchors.map(a => {
+                    const detay = /\\/ilan\\/\\d+\\//;
+
+                    let secilen = null;
                     let ust = a;
-                    let metin = "";
-                    for (let i = 0; i < 4 && ust; i++, ust = ust.parentElement) {
-                        let t = (ust.innerText || "").trim();
-                        if (t.length > metin.length && t.length < 1500) metin = t;
+
+                    // Yalnızca bu ilana ait en küçük kartı bul.
+                    for (let i = 0; i < 7 && ust; i++) {
+                        const linkler = [
+                            ...ust.querySelectorAll('a[href]')
+                        ];
+
+                        const ilanLinkleri = [
+                            ...new Set(
+                                linkler
+                                  .map(x => x.href)
+                                  .filter(x => detay.test(
+                                      new URL(x, location.href).pathname
+                                  ))
+                            )
+                        ];
+
+                        const metin = (ust.innerText || '').trim();
+
+                        if (
+                            ilanLinkleri.length === 1 &&
+                            metin.length >= 15 &&
+                            metin.length <= 1000
+                        ) {
+                            secilen = {
+                                href: ilanLinkleri[0],
+                                metin: metin
+                            };
+                            break;
+                        }
+
+                        ust = ust.parentElement;
                     }
-                    return {href: a.href, metin};
-                })
+
+                    return secilen;
+                }).filter(Boolean)
             """)
 
-            for item in baglantilar:
-                adres = urljoin(KAYNAK, item["href"])
-                yol = urlparse(adres).path
+            for kart in kartlar:
+                ilan_url = kart["href"]
+                yol = urlparse(ilan_url).path
 
                 if not re.search(r"/ilan/\d+/", yol):
                     continue
 
-                if adres in gorulen:
+                if ilan_url in gorulen:
                     continue
 
                 satirlar = [
                     re.sub(r"\s+", " ", x).strip()
-                    for x in item["metin"].splitlines()
+                    for x in kart["metin"].splitlines()
                     if x.strip()
                 ]
 
@@ -60,41 +101,47 @@ with sync_playwright() as p:
                 if len(satirlar) < 2:
                     continue
 
-                baslik = satirlar[1]
                 kurum = satirlar[0]
+                pozisyon = satirlar[1]
 
-                if not any(k in (baslik + " " + kurum).lower() for k in [
-                    "personel", "memur", "işçi", "isci", "destek",
-                    "sözleşmeli", "sozlesmeli", "zabıta", "akademik",
-                    "öğretim", "hemşire", "mühendis", "tekniker",
-                    "şoför", "temizlik", "güvenlik"
-                ]):
+                if not any(
+                    kelime in (kurum + " " + pozisyon).lower()
+                    for kelime in ANAHTARLAR
+                ):
                     continue
 
-                sehir = satirlar[-1] if len(satirlar) >= 3 else None
+                # Şehri şimdilik tahmin etmiyoruz.
+                sehir = None
 
-                gorulen.add(adres)
+                gorulen.add(ilan_url)
+
                 ilanlar.append({
-                    "pozisyon": baslik,
-                    "kurum": kurum,
+                    "pozisyon": pozisyon[:300],
+                    "kurum": kurum[:200],
                     "sehir": sehir,
                     "egitim": None,
                     "kpss": None,
                     "kaynak": "İlan.gov.tr",
-                    "url": adres
+                    "url": ilan_url
                 })
 
-        print("Bulunan gerçek ilan:", len(ilanlar))
+        print("Bulunan ilan:", len(ilanlar))
 
     except Exception as hata:
-        print("HATA:", hata)
+        print("HATA:", str(hata))
 
     finally:
         browser.close()
 
 if ilanlar:
     with open("ilanlar.json", "w", encoding="utf-8") as dosya:
-        json.dump({"ilanlar": ilanlar}, dosya, ensure_ascii=False, indent=2)
-    print("ilanlar.json kaydedildi.")
+        json.dump(
+            {"ilanlar": ilanlar},
+            dosya,
+            ensure_ascii=False,
+            indent=2
+        )
+
+    print("ilanlar.json güncellendi.")
 else:
     print("İlan bulunamadı. Eski dosya korundu.")
