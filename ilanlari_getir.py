@@ -644,6 +644,24 @@ def ana():
                     continue
                 sayfa.wait_for_timeout(1800)
 
+                # Kaynak sayfa sıfır ilan bağlantısı döndürürse, nedenini
+                # Actions günlüğüne yaz: gerçek sayfa mı, engel/boş yanıt mı?
+                if len(ziyaret_edilen_sayfalar) == 1:
+                    try:
+                        print("KONTROL - son URL:", sayfa.url)
+                        print("KONTROL - sayfa başlığı:", temizle(sayfa.title()))
+                        govde = temizle(sayfa.locator("body").inner_text())
+                        print("KONTROL - sayfa metni (ilk 1800 karakter):", govde[:1800])
+                        html = sayfa.content()
+                        print("KONTROL - HTML uzunluğu:", len(html))
+                        print("KONTROL - HTML içinde /ilan/ sayısı:", html.count("/ilan/"))
+                        print("KONTROL - olası servis adresleri:")
+                        servisler = re.findall(r"[\"\']([^\"\']*(?:api|ilan|search|kategori)[^\"\']*)[\"\']", html, re.I)
+                        for servis in list(dict.fromkeys(servisler))[:20]:
+                            print("  SERVİS:", servis[:300])
+                    except Exception as kontrol_hatasi:
+                        print("KONTROL bilgisi alınamadı:", kontrol_hatasi)
+
                 for link in sayfa.locator("a[href*='/ilan/']").all():
                     href = link.get_attribute("href")
                     baslik = temizle(link.inner_text())
