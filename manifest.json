@@ -1,8 +1,9 @@
 
 {
+  "id": "./",
   "name": "NÖBETÇİ",
   "short_name": "NÖBETÇİ",
-  "description": "Kamu personeli ilan takip uygulaması",
+  "description": "Kamu personel ilan takip uygulaması",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -13,12 +14,14 @@
     {
       "src": "./icon.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "./icon.png",
+      "src": "./icon(1).png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
