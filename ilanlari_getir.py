@@ -117,19 +117,15 @@ def tablo_bilgisi(tablolar):
             poz = baslik_indeksi(
                 basliklar, ["pozisyon", "unvan", "kadro"]
             )
-
             adet = baslik_indeksi(
                 basliklar, ["adet", "kontenjan"]
             )
-
             egitim = baslik_indeksi(
                 basliklar, ["mezuniyet", "öğrenim", "eğitim"]
             )
-
             cinsiyet = baslik_indeksi(
                 basliklar, ["cinsiyet"]
             )
-
             ozel = baslik_indeksi(
                 basliklar, ["özel şart", "açıklama", "niteliği"]
             )
@@ -167,13 +163,8 @@ def tablo_bilgisi(tablolar):
                 adet_degeri = hucre(adet)
                 ozel_degeri = hucre(ozel)
 
-                if pozisyon:
+                if pozisyon and not sonuc["pozisyon_detayi"]:
                     p = norm(pozisyon)
-
-                    yasak = [
-                        "pozisyon", "unvan", "kadro",
-                        "hizmet sinifi", "sira no"
-                    ]
 
                     kod_mu = re.fullmatch(
                         r"[A-Z]{2,5}\d{1,5}",
@@ -181,11 +172,15 @@ def tablo_bilgisi(tablolar):
                         re.I
                     )
 
+                    yasak = [
+                        "pozisyon", "unvan", "kadro",
+                        "hizmet sinifi", "sira no"
+                    ]
+
                     if (
                         not any(x in p for x in yasak)
                         and not re.fullmatch(r"\d+", pozisyon)
                         and not kod_mu
-                        and not sonuc["pozisyon_detayi"]
                     ):
                         sonuc["pozisyon_detayi"] = pozisyon
 
@@ -201,10 +196,7 @@ def tablo_bilgisi(tablolar):
                         sonuc["cinsiyet"] = "Erkek"
 
                 if adet_degeri and sonuc["kontenjan"] is None:
-                    m = re.fullmatch(
-                        r"\s*(\d{1,4})\s*",
-                        adet_degeri
-                    )
+                    m = re.fullmatch(r"\s*(\d{1,4})\s*", adet_degeri)
 
                     if m:
                         sonuc["kontenjan"] = int(m.group(1))
@@ -237,10 +229,7 @@ def pdfleri_oku(sayfa, ilan_url):
         gorulen_pdf.add(adres)
 
         try:
-            cevap = sayfa.request.get(
-                adres,
-                timeout=30000
-            )
+            cevap = sayfa.request.get(adres, timeout=30000)
 
             if not cevap.ok:
                 continue
@@ -248,9 +237,7 @@ def pdfleri_oku(sayfa, ilan_url):
             okuyucu = PdfReader(BytesIO(cevap.body()))
 
             for pdf_sayfa in okuyucu.pages:
-                metinler.append(
-                    pdf_sayfa.extract_text() or ""
-                )
+                metinler.append(pdf_sayfa.extract_text() or "")
 
         except Exception as hata:
             print("PDF okunamadı:", adres, hata)
@@ -275,7 +262,7 @@ def egitim_normalize(egitim):
 
     if re.search(
         r"lisans|dort yillik egitim|"
-        r"en az dort yillik",
+        r"en az dort yillik|dort yillik fakulte",
         e
     ):
         return "Lisans"
@@ -303,7 +290,8 @@ def egitim_bul(metin):
 
     if re.search(
         r"lisans mezunu|lisans ogrenim|"
-        r"lisans duzey|en az dort yillik",
+        r"lisans duzey|en az dort yillik|"
+        r"dort yillik egitim veren",
         k
     ):
         return "Lisans"
@@ -394,19 +382,25 @@ def tarih_bul(metin, etiket):
 
 
 def saat_bul(metin):
-    k = norm(metin)
+    # Önce tarihleri tamamen çıkar.
+    # Böylece 28.12.2026 gibi tarihler saat olarak okunamaz.
+    saat_metni = re.sub(
+        r"\b\d{1,2}[./-]\d{1,2}[./-]\d{4}\b",
+        " ",
+        metin
+    )
 
-    # Saat yalnızca 09:30 biçiminde kabul edilir.
-    # 28.12.2026 gibi tarihler saat olarak algılanmaz.
+    k = norm(saat_metni)
+
     desenler = [
-        r"son basvuru(?: tarihi)?[^.]{0,120}?"
-        r"\b([01]?\d|2[0-3]):([0-5]\d)\b",
+        r"son basvuru(?: tarihi)?[^.\n]{0,180}?"
+        r"(?:saat\s*)?\b([01]?\d|2[0-3])[:.]([0-5]\d)\b",
 
-        r"basvurularin son gunu[^.]{0,120}?"
-        r"\b([01]?\d|2[0-3]):([0-5]\d)\b",
+        r"basvurularin son gunu[^.\n]{0,180}?"
+        r"(?:saat\s*)?\b([01]?\d|2[0-3])[:.]([0-5]\d)\b",
 
         r"son basvuru saati\s*[:\-]?\s*"
-        r"\b([01]?\d|2[0-3]):([0-5]\d)\b"
+        r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\b"
     ]
 
     for desen in desenler:
@@ -451,7 +445,8 @@ def cinsiyet_bul(metin):
     if re.search(
         r"sadece kadin|yalnizca kadin|"
         r"kadin adaylar basvurabilir|"
-        r"cinsiyeti kadin|cinsiyet kadin",
+        r"cinsiyeti kadin|cinsiyet kadin|"
+        r"kadin personel alinacaktir",
         k
     ):
         return "Kadın"
@@ -459,7 +454,8 @@ def cinsiyet_bul(metin):
     if re.search(
         r"sadece erkek|yalnizca erkek|"
         r"erkek adaylar basvurabilir|"
-        r"cinsiyeti erkek|cinsiyet erkek",
+        r"cinsiyeti erkek|cinsiyet erkek|"
+        r"erkek personel alinacaktir",
         k
     ):
         return "Erkek"
@@ -487,12 +483,11 @@ def kayit_olustur(
         metin + " " + tablo_metin
     )
 
-    egitim_ham = (
-        tablo["egitim"]
+    # Tablo hücresinden eğitim çıkarılamazsa tüm ilan metnine bak.
+    egitim = (
+        egitim_normalize(tablo["egitim"])
         or egitim_bul(sart_metin)
     )
-
-    egitim = egitim_normalize(egitim_ham)
 
     kpss, kpss_turu = kpss_bul(sart_metin)
 
