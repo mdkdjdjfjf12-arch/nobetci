@@ -22,7 +22,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Gerçek ilanları tara
+      - name: Playwright kur
+        run: |
+          pip install playwright
+          playwright install chromium --with-deps
+
+      - name: Gerçek ilan bağlantılarını tara
         run: python ilanlari_getir.py
 
       - name: İlan dosyasını kaydet
