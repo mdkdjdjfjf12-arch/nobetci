@@ -54,6 +54,32 @@ def temizle(s):
     return re.sub(r"\s+", " ", s or "").strip()
 
 
+def sayfayi_ac(sayfa, adres, deneme=3):
+    """Yavaş yanıt veren ilan.gov.tr sayfalarını birkaç kez güvenli aç."""
+    son_hata = None
+    for sira in range(1, deneme + 1):
+        try:
+            print(f"Sayfa açılıyor ({sira}/{deneme}): {adres}")
+            # Önce normal DOM yüklemesini dene.
+            sayfa.goto(adres, wait_until="domcontentloaded", timeout=90000)
+            return True
+        except Exception as hata:
+            son_hata = hata
+            print(f"Normal açılış başarısız ({sira}/{deneme}): {hata}")
+            if sira < deneme:
+                try:
+                    # Bazı sayfalarda reklam/harici kaynaklar DOM olayını geciktirir.
+                    # En azından ana yanıtı alıp DOM'un oluşmasını ayrıca bekle.
+                    sayfa.goto(adres, wait_until="commit", timeout=60000)
+                    sayfa.wait_for_load_state("domcontentloaded", timeout=45000)
+                    return True
+                except Exception as ikinci_hata:
+                    son_hata = ikinci_hata
+                    print(f"Alternatif açılış da başarısız: {ikinci_hata}")
+    print(f"Sayfa {deneme} denemede açılamadı: {adres} | {son_hata}")
+    return False
+
+
 def norm(s):
     s = temizle(s).lower()
     s = unicodedata.normalize("NFKD", s)
@@ -594,7 +620,10 @@ def ana():
     baglantilar = []
 
     with sync_playwright() as p:
-        tarayici = p.chromium.launch(headless=True)
+        tarayici = p.chromium.launch(
+            headless=True,
+            args=["--disable-dev-shm-usage", "--no-sandbox"]
+        )
         context = tarayici.new_context(
             user_agent=(
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -611,8 +640,9 @@ def ana():
                 continue
             ziyaret_edilen_sayfalar.add(liste_adresi)
             try:
-                sayfa.goto(liste_adresi, wait_until="domcontentloaded", timeout=60000)
-                sayfa.wait_for_timeout(1500)
+                if not sayfayi_ac(sayfa, liste_adresi):
+                    continue
+                sayfa.wait_for_timeout(1800)
 
                 for link in sayfa.locator("a[href*='/ilan/']").all():
                     href = link.get_attribute("href")
@@ -664,8 +694,9 @@ def ana():
         # duyurusu olanları atla.
         for url, liste_basligi in baglantilar:
             try:
-                sayfa.goto(url, wait_until="domcontentloaded", timeout=60000)
-                sayfa.wait_for_timeout(900)
+                if not sayfayi_ac(sayfa, url):
+                    continue
+                sayfa.wait_for_timeout(1200)
 
                 baslik = (
                     temizle(sayfa.locator("h1").first.inner_text())
