@@ -12,6 +12,7 @@ permissions:
 jobs:
   guncelle:
     runs-on: ubuntu-latest
+
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
@@ -21,5 +22,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Kariyer Kapısı testi
-        run: python kariyer_test.py
+      - name: Gerçek ilanları tara
+        run: python ilanlari_getir.py
+
+      - name: İlan dosyasını kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ilanlar.json
+          git commit -m "İlanları güncelle" || echo "Değişiklik yok"
+          git push
