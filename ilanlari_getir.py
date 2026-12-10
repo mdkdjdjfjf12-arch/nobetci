@@ -194,41 +194,116 @@ def tablo_bilgisi(tablolar):
 def pdfleri_oku(sayfa, ilan_url):
     metinler = []
     gorulen_pdf = set()
+    adaylar = []
 
+    print("\nPDF KONTROLÜ:", ilan_url)
+
+    # Normal bağlantılar
     for link in sayfa.locator("a[href]").all():
-        href = link.get_attribute("href")
-        yazi = norm(link.inner_text())
+        try:
+            href = link.get_attribute("href")
+            yazi = temizle(link.inner_text())
 
-        if not href:
-            continue
+            if not href:
+                continue
 
-        adres = urljoin(ilan_url, href)
+            adres = urljoin(ilan_url, href)
+            adres = adres.replace("\u00a0", "%C2%A0")
 
-        if ".pdf" not in adres.lower() and "pdf" not in yazi:
-            continue
+            ifade = norm(yazi + " " + adres)
 
+            if (
+                ".pdf" in ifade
+                or "pdf" in ifade
+                or "ilan metni" in ifade
+                or "ilanin metni" in ifade
+            ):
+                adaylar.append((yazi, adres))
+
+        except Exception as hata:
+            print("Bağlantı okunamadı:", hata)
+
+    # Sayfaya gömülü PDF dosyaları
+    for secici, ozellik in [
+        ("iframe[src]", "src"),
+        ("embed[src]", "src"),
+        ("object[data]", "data")
+    ]:
+        for eleman in sayfa.locator(secici).all():
+            try:
+                href = eleman.get_attribute(ozellik)
+
+                if href:
+                    adres = urljoin(ilan_url, href)
+                    adres = adres.replace("\u00a0", "%C2%A0")
+                    adaylar.append(("Gömülü PDF", adres))
+
+            except Exception as hata:
+                print("Gömülü dosya okunamadı:", hata)
+
+    for yazi, adres in adaylar:
         if adres in gorulen_pdf:
             continue
 
         gorulen_pdf.add(adres)
 
+        print("\nPDF ADAYI:", yazi, adres)
+
         try:
-            cevap = sayfa.request.get(adres, timeout=30000)
+            cevap = sayfa.request.get(
+                adres,
+                timeout=30000
+            )
+
+            icerik_turu = cevap.headers.get(
+                "content-type", ""
+            )
+
+            print(
+                "HTTP:",
+                cevap.status,
+                "İçerik türü:",
+                icerik_turu
+            )
 
             if not cevap.ok:
                 continue
 
-            okuyucu = PdfReader(BytesIO(cevap.body()))
+            icerik = cevap.body()
+
+            if not icerik.startswith(b"%PDF"):
+                print("PDF DEĞİL: Dosya PDF başlığı taşımıyor.")
+                continue
+
+            okuyucu = PdfReader(BytesIO(icerik))
+
+            pdf_sayfa_metinleri = []
 
             for pdf_sayfa in okuyucu.pages:
                 sayfa_metni = pdf_sayfa.extract_text() or ""
+
                 if sayfa_metni.strip():
-                    metinler.append(sayfa_metni)
+                    pdf_sayfa_metinleri.append(sayfa_metni)
+
+            bulunan = "\n".join(pdf_sayfa_metinleri)
+
+            print(
+                "PDF METİN KARAKTERİ:",
+                len(bulunan)
+            )
+
+            if bulunan.strip():
+                metinler.append(bulunan)
 
         except Exception as hata:
-            print("PDF okunamadı:", adres, hata)
+            print("PDF OKUMA HATASI:", hata)
 
-    # ÖNEMLİ: Satır sonlarını koru.
+    print("TOPLAM PDF ADAYI:", len(gorulen_pdf))
+    print(
+        "TOPLAM PDF METNİ:",
+        sum(len(x) for x in metinler)
+    )
+
     return "\n".join(metinler)
 
 
@@ -241,10 +316,7 @@ def egitim_normalize(egitim):
     if re.search(r"on\s*lisans|iki yillik", e):
         return "Ön Lisans"
 
-    if re.search(
-        r"ortaogretim|lise|lise mezunu",
-        e
-    ):
+    if re.search(r"ortaogretim|lise|lise mezunu", e):
         return "Lise"
 
     if re.search(
@@ -254,10 +326,7 @@ def egitim_normalize(egitim):
     ):
         return "Lisans"
 
-    if re.search(
-        r"ilkogretim|ilkokul|ortaokul",
-        e
-    ):
+    if re.search(r"ilkogretim|ilkokul|ortaokul", e):
         return "İlköğretim"
 
     return None
@@ -283,10 +352,7 @@ def egitim_bul(metin):
     ):
         return "Lisans"
 
-    if re.search(
-        r"ilkogretim|ilkokul|ortaokul",
-        k
-    ):
+    if re.search(r"ilkogretim|ilkokul|ortaokul", k):
         return "İlköğretim"
 
     return None
@@ -377,7 +443,6 @@ def tarih_bul(metin, etiket):
 
 
 def saat_bul(metin):
-    # Tarihleri saat aramasından çıkar.
     saat_metni = re.sub(
         r"\b\d{1,2}[./-]\d{1,2}[./-]\d{4}\b",
         " ",
@@ -444,7 +509,7 @@ def cinsiyet_bul(metin):
         r"kadin adaylar basvurabilir|"
         r"cinsiyeti kadin|cinsiyet kadin|"
         r"kadin personel alinacaktir|"
-        r"kadin olmak|kadın",
+        r"kadin olmak|kadin",
         k
     )
 
@@ -457,7 +522,6 @@ def cinsiyet_bul(metin):
         k
     )
 
-    # İki cinsiyet de geçiyorsa yanlış seçim yapma.
     if kadin and not erkek:
         return "Kadın"
 
@@ -483,7 +547,6 @@ def kayit_olustur(
         for satir in t
     )
 
-    # Satır sonlarını koruyarak birleştir.
     sart_metin = "\n".join([
         metin or "",
         tablo_metin or ""
@@ -654,7 +717,6 @@ def ana():
                     print("Atlandı:", baslik)
                     continue
 
-                # HTML metnini ayrı tut.
                 metin = sayfa.locator("body").inner_text()
 
                 tablolar = tablo_oku(sayfa)
@@ -664,8 +726,11 @@ def ana():
                     url
                 )
 
-                # PDF satır sonlarını kaybetme.
-                tum_metin = (metin or "") + "\n" + (pdf_metni or "")
+                tum_metin = (
+                    (metin or "")
+                    + "\n"
+                    + (pdf_metni or "")
+                )
 
                 kayit = kayit_olustur(
                     baslik,
