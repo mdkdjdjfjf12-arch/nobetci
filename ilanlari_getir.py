@@ -1,8 +1,11 @@
 import json
 import re
 import unicodedata
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from collections import deque
 from io import BytesIO
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse, parse_qs
 
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader
@@ -568,9 +571,27 @@ def kayit_olustur(baslik, kurum, sehir, metin, tablolar, url):
     }
 
 
+def son_basvuru_tarihi_gecmis_mi(deger):
+    """Son başvuru tarihi geçmiş mi? Tarih okunamıyorsa None döndürür."""
+    if not deger:
+        return None
+    m = re.search(r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})", str(deger))
+    if not m:
+        return None
+    try:
+        son = datetime(int(m.group(3)), int(m.group(2)), int(m.group(1))).date()
+        bugun = datetime.now(ZoneInfo("Europe/Istanbul")).date()
+        return son < bugun
+    except ValueError:
+        return None
+
+
 def ana():
     ilanlar = []
-    gorulen = set()
+    gorulen_ilanlar = set()
+    ziyaret_edilen_sayfalar = set()
+    kuyruk = deque([KAYNAK])
+    baglantilar = []
 
     with sync_playwright() as p:
         tarayici = p.chromium.launch(headless=True)
@@ -581,80 +602,83 @@ def ana():
             )
         )
         sayfa = context.new_page()
-        baglantilar = []
 
-        # Sabit 5 sayfa sınırı kaldırıldı. Sitenin kendi "sonraki" bağlantısı
-        # takip edilir; aynı sayfaya dönülürse döngü güvenli biçimde durur.
-        ziyaret_edilen_sayfalar = set()
-        liste_adresi = KAYNAK
-        sayfa_no = 0
-        while liste_adresi and liste_adresi not in ziyaret_edilen_sayfalar and sayfa_no < 200:
+        # Sabit 5 sayfa yerine kategori sayfalarındaki sayfalama bağlantılarını
+        # kuyrukla takip et. Tekrarlanan adresler ve sonsuz döngüler engellenir.
+        while kuyruk and len(ziyaret_edilen_sayfalar) < 250:
+            liste_adresi = kuyruk.popleft()
+            if liste_adresi in ziyaret_edilen_sayfalar:
+                continue
             ziyaret_edilen_sayfalar.add(liste_adresi)
-            sayfa_no += 1
             try:
-                sayfa.goto(
-                    liste_adresi, wait_until="domcontentloaded", timeout=60000
-                )
-                sayfa.wait_for_timeout(1200)
+                sayfa.goto(liste_adresi, wait_until="domcontentloaded", timeout=60000)
+                sayfa.wait_for_timeout(1500)
 
                 for link in sayfa.locator("a[href*='/ilan/']").all():
                     href = link.get_attribute("href")
                     baslik = temizle(link.inner_text())
                     if not href or not re.search(r"/ilan/\d+", href):
                         continue
-                    tam_url = urljoin(KAYNAK, href.split("?")[0])
-                    if tam_url not in gorulen:
-                        gorulen.add(tam_url)
+                    tam_url = urljoin(liste_adresi, href.split("?")[0])
+                    if tam_url not in gorulen_ilanlar:
+                        gorulen_ilanlar.add(tam_url)
                         baglantilar.append((tam_url, baslik))
 
-                sonraki = None
-                adaylar = sayfa.locator("a[rel='next'], a[aria-label*='Sonraki'], a[title*='Sonraki']")
-                for i in range(adaylar.count()):
-                    href = adaylar.nth(i).get_attribute("href")
-                    if href:
-                        sonraki = urljoin(liste_adresi, href)
-                        break
-                if not sonraki:
-                    for link in sayfa.locator("a[href]").all():
-                        yazi = norm(temizle(link.inner_text()))
-                        aria = norm(link.get_attribute("aria-label") or "")
-                        title = norm(link.get_attribute("title") or "")
-                        if yazi in ("sonraki", "next", ">", "›", "»") or "sonraki sayfa" in aria or "sonraki sayfa" in title:
-                            href = link.get_attribute("href")
-                            if href:
-                                sonraki = urljoin(liste_adresi, href)
-                                break
-                liste_adresi = sonraki if sonraki not in ziyaret_edilen_sayfalar else None
-                print(f"Liste sayfası {sayfa_no}: {len(gorulen)} farklı ilan bağlantısı")
+                # Sayısal sayfa bağlantılarını ve Sonraki bağlantısını yakala.
+                for link in sayfa.locator("a[href]").all():
+                    href = link.get_attribute("href")
+                    if not href:
+                        continue
+                    tam = urljoin(liste_adresi, href)
+                    parsed = urlparse(tam)
+                    qs = parse_qs(parsed.query)
+                    ayni_kategori = "/ilan/kategori/44/" in parsed.path
+                    sayfalama_parametresi = any(
+                        k.lower() in {"page", "sayfa", "p", "pageno", "pageindex"}
+                        for k in qs
+                    )
+                    yazi = norm(temizle(link.inner_text()))
+                    aria = norm(link.get_attribute("aria-label") or "")
+                    title = norm(link.get_attribute("title") or "")
+                    sonraki = (
+                        yazi in {"sonraki", "next", ">", "›", "»"}
+                        or "sonraki sayfa" in aria
+                        or "sonraki sayfa" in title
+                    )
+                    if (ayni_kategori and sayfalama_parametresi) or sonraki:
+                        if tam not in ziyaret_edilen_sayfalar and tam not in kuyruk:
+                            kuyruk.append(tam)
+
+                print(
+                    f"Liste sayfası {len(ziyaret_edilen_sayfalar)}: "
+                    f"{len(gorulen_ilanlar)} ilan bağlantısı bulundu."
+                )
             except Exception as hata:
-                print("Liste sayfası hatası:", hata)
-                break
+                print("Liste sayfası okunamadı:", liste_adresi, hata)
 
-        print("Bulunan bağlantı:", len(baglantilar))
+        print("Taranan kategori sayfası:", len(ziyaret_edilen_sayfalar))
+        print("Bulunan ilan bağlantısı:", len(baglantilar))
 
+        # Kategori zaten kamu personel alımları kategorisi. Başlıkta belli
+        # anahtar kelime yok diye ilan eleme; yalnızca açıkça sonuç/iptal/ihale
+        # duyurusu olanları atla.
         for url, liste_basligi in baglantilar:
             try:
-                sayfa.goto(
-                    url, wait_until="domcontentloaded", timeout=60000
-                )
-                sayfa.wait_for_timeout(1000)
+                sayfa.goto(url, wait_until="domcontentloaded", timeout=60000)
+                sayfa.wait_for_timeout(900)
 
                 baslik = (
                     temizle(sayfa.locator("h1").first.inner_text())
                     if sayfa.locator("h1").count()
                     else liste_basligi
                 )
-
-                # Bu kategori zaten kamu personel ilanları kategorisi.
-                # Sadece açıkça ihale/iptal/düzeltme/sonuç duyurusu olanları atla.
                 if any(norm(x) in norm(baslik) for x in RED):
-                    print("Personel alımı olmayan duyuru atlandı:", baslik)
+                    print("Alım ilanı olmayan duyuru atlandı:", baslik)
                     continue
 
                 metin = sayfa.locator("body").inner_text()
                 tablolar = tablo_oku(sayfa)
                 pdf_metni = pdfleri_oku(sayfa, url)
-
                 tum_metin = (metin or "") + "\n" + (pdf_metni or "")
 
                 kayit = kayit_olustur(
@@ -665,23 +689,39 @@ def ana():
                     tablolar,
                     url
                 )
+
+                # Yalnızca son başvuru tarihi bugüne eşit veya ileri olanları
+                # yayımla. Tarih bulunamayan kayıtlar açık olduğu doğrulanamadığı
+                # için otomatik listeye alınmaz.
+                son = kayit.get("son_basvuru")
+                gecmis = son_basvuru_tarihi_gecmis_mi(son)
+                if son is None or gecmis is None:
+                    print("Son başvuru tarihi doğrulanamadı, atlandı:", baslik)
+                    continue
+                if gecmis:
+                    print("Başvuru süresi bitmiş, atlandı:", baslik, son)
+                    continue
+
                 ilanlar.append(kayit)
-                print("Kaydedildi:", baslik)
+                print("Açık başvurulu ilan kaydedildi:", baslik, son)
 
             except Exception as hata:
                 print("İlan okunamadı:", url, hata)
 
         tarayici.close()
 
-    with open(CIKTI, "w", encoding="utf-8") as dosya:
-        json.dump(
-            {"ilanlar": ilanlar},
-            dosya,
-            ensure_ascii=False,
-            indent=2
+    # Çok önemli güvenlik: siteye erişim/pagination bozulursa mevcut JSON'u
+    # boş dosyayla ezme. En az bir açık ilan bulunmadan dosyaya dokunma.
+    if not ilanlar:
+        raise RuntimeError(
+            "Hiç doğrulanmış açık başvurulu ilan bulunamadı. "
+            "Mevcut ilanlar.json korunuyor; site sayfalaması/tarih biçimi kontrol edilmeli."
         )
 
-    print("Toplam kaydedilen ilan:", len(ilanlar))
+    with open(CIKTI, "w", encoding="utf-8") as dosya:
+        json.dump({"ilanlar": ilanlar}, dosya, ensure_ascii=False, indent=2)
+
+    print("Toplam açık başvurulu ilan:", len(ilanlar))
 
 
 if __name__ == "__main__":
