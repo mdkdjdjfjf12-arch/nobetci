@@ -1,327 +1,252 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101c35">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.json">
-<title>NÖBETÇİ</title>
-<link rel="icon" type="image/png" href="./icon.png">
-<link rel="apple-touch-icon" href="./icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Macera</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f5f9;color:#18243a;font-family:Arial,sans-serif}
-header{background:#101c35;color:white;padding:20px;border-radius:0 0 25px 25px}
-.logo{display:flex;align-items:center;gap:12px;font-size:27px;font-weight:900;letter-spacing:2px}
-.logo img{width:76px;height:76px;object-fit:contain;border-radius:16px;background:#fff;padding:3px}
-.logo span{color:#ff9d35}
-header p{color:#c4cede;font-size:13px}
-.container{padding:18px;max-width:650px;margin:auto}
-h2{font-size:19px}
-.search,input,select{width:100%;padding:13px;border:1px solid #dce1ea;border-radius:12px;background:white;font-size:15px;margin:6px 0}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.field{margin:12px 0}
-.field label{font-size:13px;font-weight:bold;color:#526078}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
-.stat{background:white;padding:16px;border-radius:15px}
-.stat strong{font-size:23px;color:#e88728}
-.stat small{display:block;color:#788397;margin-top:5px}
-.card{background:white;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #18243a0a}
-.tag{background:#fff0df;color:#a65c13;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:bold}
-.card h3{font-size:17px;margin:14px 0 8px}
-.info{font-size:13px;color:#69758a;line-height:1.9;overflow-wrap:anywhere}
-.btn{border:0;border-radius:10px;padding:12px;background:#142747;color:white;font-weight:bold;width:100%;margin-top:12px}
-.btn.orange{background:#ee922e}
-.btn.light{background:#e9edf4;color:#24334d}
-nav{position:sticky;bottom:0;background:white;display:flex;justify-content:space-around;padding:13px 4px;border-top:1px solid #eee}
-nav button{background:none;border:0;color:#526078;font-size:12px}
-footer{text-align:center;color:#929bad;font-size:11px;padding:20px}
-.sources{padding:15px;background:white;border-radius:15px;margin:15px 0}
-.sources a{display:inline-block;margin:5px 0;color:#245a9b}
-.note{font-size:12px;color:#788397;line-height:1.6}
+body{
+ margin:0;background:#18243d;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ min-height:100vh;color:white;
+ font-family:Arial;
+}
+h2{color:#ffdb55}
+canvas{
+ width:95%;max-width:800px;
+ border:4px solid white;border-radius:12px;
+ background:#79d9ff;
+}
+.controls{display:flex;gap:20px;margin:15px}
+button{
+ border:0;border-radius:15px;
+ background:#ffcc42;padding:17px 25px;
+ font-size:25px;font-weight:bold;
+ touch-action:none;
+}
+#info{margin:10px;font-size:18px}
 </style>
 </head>
 <body>
 
-<header>
- <div class="logo">
-  <img src="./icon.png" alt="NÖBETÇİ uygulama simgesi">
-  <div>NÖBETÇİ<span>.</span></div>
- </div>
- <p>Kamu personeli ilanlarını takip et!</p>
- <div style="font-size:12px;color:#ffbd70">Kariyerine bir adım daha yakınsın.</div>
-</header>
+<h2>⭐ MİNİ MACERA ⭐</h2>
+<div id="info">Puan: 0 | Can: 3</div>
+<canvas id="game" width="800" height="450"></canvas>
 
-<main class="container">
- <h2>Merhaba! 👋</h2>
- <p style="color:#788397;font-size:13px">Sana uygun kamu ilanlarını keşfet.</p>
-
- <div class="stats">
-  <div class="stat"><strong id="count">0</strong><small>Gösterilen ilan</small></div>
-  <div class="stat"><strong id="total">0</strong><small>Toplam ilan</small></div>
- </div>
-
- <h2>İlan ara</h2>
- <input id="search" class="search" placeholder="Kurum veya pozisyon ara...">
-
- <h2>İlan filtreleri</h2>
-
- <div class="field">
-  <label>Cinsiyet</label>
-  <select id="gender">
-   <option value="">Fark etmez</option>
-   <option value="Kadın">Kadın</option>
-   <option value="Erkek">Erkek</option>
-  </select>
- </div>
-
- <div class="field">
-  <label>Yaşınız</label>
-  <input id="age" type="number" min="1" max="100" placeholder="Yaşınızı girin">
- </div>
-
- <div class="field">
-  <label>Eğitim düzeyi</label>
-  <select id="education">
-   <option value="">Tüm eğitim düzeyleri</option>
-   <option value="Lise">Lise</option>
-   <option value="Lise herhangi">Herhangi bir lise alanından mezun</option>
-   <option value="Ön Lisans">Ön lisans</option>
-   <option value="Lisans">Lisans</option>
-  </select>
- </div>
-
- <div class="field">
-  <label>Mezun olduğunuz bölüm</label>
-  <input id="department" placeholder="Örn. Büro Yönetimi, Muhasebe">
- </div>
-
- <div class="field">
-  <label>KPSS puanınız</label>
-  <input id="score" type="number" min="0" max="100" placeholder="KPSS puanınızı girin">
- </div>
-
- <div class="field">
-  <label>Sertifika şartı</label>
-  <select id="certificate">
-   <option value="">Fark etmez</option>
-   <option value="yes">Sertifika isteyen ilanlar</option>
-   <option value="no">Sertifika istemeyen ilanlar</option>
-  </select>
- </div>
-
- <div class="field">
-  <label>Belge şartı</label>
-  <select id="document">
-   <option value="">Fark etmez</option>
-   <option value="yes">Belge isteyen ilanlar</option>
-   <option value="no">Belge istemeyen ilanlar</option>
-  </select>
- </div>
-
- <div class="field">
-  <label>Ehliyet şartı</label>
-  <select id="license">
-   <option value="">Fark etmez</option>
-   <option value="yes">Ehliyet isteyen ilanlar</option>
-   <option value="no">Ehliyet istemeyen ilanlar</option>
-  </select>
- </div>
-
- <button class="btn orange" onclick="render()">İlanları filtrele</button>
- <button class="btn light" onclick="resetFilters()">Filtreleri temizle</button>
-
- <h2 style="margin-top:25px">Güncel ilanlar</h2>
- <p class="note" id="status">İlanlar yükleniyor...</p>
- <p class="note">Bazı şartlar ilan metninden otomatik çıkarılamayabilir. Bilgisi bulunmayan ilanlar filtrelerde gizlenmez; kesin şartlar için resmî ilanı açın.</p>
- <div id="list"></div>
-
- <section class="sources">
-  <h2>Resmî İlan Kaynağı</h2>
-  <a href="https://www.ilan.gov.tr/" target="_blank" rel="noopener">İlan.gov.tr</a>
- </section>
-
- <footer>NÖBETÇİ © 2026<br>İlanların resmî şartları için kaynak bağlantısını kontrol edin.</footer>
-</main>
-
-<nav>
- <button onclick="showAll()">🏠<br>Ana Sayfa</button>
- <button onclick="showAll()">📋<br>İlanlar</button>
- <button onclick="showFav()">⭐<br>Favoriler</button>
-</nav>
+<div class="controls">
+<button id="left">⬅️</button>
+<button id="jump">⬆️</button>
+<button id="right">➡️</button>
+</div>
 
 <script>
-let jobs=[];
-let favorites=[];
-let onlyFav=false;
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
 
-try {
- favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
- if(!Array.isArray(favorites)) favorites=[];
-} catch(e) {
- favorites=[];
+let player={x:50,y:300,w:32,h:42,vx:0,vy:0};
+let keys={};
+let score=0,life=3,ground=390;
+let coins=[
+{x:180,y:300,taken:false},
+{x:300,y:245,taken:false},
+{x:470,y:300,taken:false},
+{x:620,y:230,taken:false}
+];
+let platforms=[
+{x:0,y:390,w:800,h:60},
+{x:140,y:330,w:100,h:15},
+{x:270,y:280,w:100,h:15},
+{x:430,y:330,w:100,h:15},
+{x:570,y:265,w:110,h:15}
+];
+let enemies=[
+{x:350,y:355,v:1.5,min:320,max:410},
+{x:570,y:355,v:1.8,min:530,max:650}
+];
+let won=false,gameOver=false;
+
+function draw(){
+ctx.clearRect(0,0,800,450);
+
+// Gökyüzü
+ctx.fillStyle="#79d9ff";
+ctx.fillRect(0,0,800,450);
+
+// Bulutlar
+ctx.fillStyle="white";
+[[100,70],[350,100],[650,60]].forEach(p=>{
+ctx.beginPath();
+ctx.arc(p[0],p[1],22,0,Math.PI*2);
+ctx.arc(p[0]+25,p[1],28,0,Math.PI*2);
+ctx.fill();
+});
+
+// Platformlar
+platforms.forEach(p=>{
+ctx.fillStyle="#8b542b";
+ctx.fillRect(p.x,p.y,p.w,p.h);
+ctx.fillStyle="#38c94c";
+ctx.fillRect(p.x,p.y,p.w,7);
+});
+
+// Altınlar
+coins.forEach(a=>{
+if(!a.taken){
+ctx.fillStyle="#ffce21";
+ctx.beginPath();
+ctx.arc(a.x,a.y,11,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle="#d58c00";
+ctx.stroke();
+}
+});
+
+// Düşmanlar
+enemies.forEach(e=>{
+ctx.fillStyle="#a33b9b";
+ctx.fillRect(e.x,e.y,30,30);
+ctx.fillStyle="white";
+ctx.fillRect(e.x+6,e.y+7,6,6);
+ctx.fillRect(e.x+19,e.y+7,6,6);
+});
+
+// Oyuncu
+ctx.fillStyle="#e83d3d";
+ctx.fillRect(player.x,player.y,player.w,player.h);
+ctx.fillStyle="#ffe0ad";
+ctx.fillRect(player.x+6,player.y+5,21,15);
+ctx.fillStyle="#333";
+ctx.fillRect(player.x+10,player.y+10,4,4);
+ctx.fillRect(player.x+21,player.y+10,4,4);
+
+// Bitiş bayrağı
+ctx.fillStyle="#333";
+ctx.fillRect(755,300,6,90);
+ctx.fillStyle="#ffdf27";
+ctx.fillRect(761,300,30,20);
 }
 
-function safe(value){
- return String(value ?? "Belirtilmemiş")
- .replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- }[c]));
+function update(){
+if(won||gameOver)return;
+
+player.vx=0;
+if(keys.left)player.vx=-4;
+if(keys.right)player.vx=4;
+
+player.x+=player.vx;
+player.vy+=0.55;
+player.y+=player.vy;
+
+platforms.forEach(p=>{
+if(player.vy>=0 &&
+player.x+player.w>p.x &&
+player.x<p.x+p.w &&
+player.y+player.h>=p.y &&
+player.y+player.h-player.vy<=p.y+5){
+player.y=p.y-player.h;
+player.vy=0;
+}
+});
+
+if(player.x<0)player.x=0;
+if(player.x>768)player.x=768;
+
+coins.forEach(a=>{
+if(!a.taken &&
+Math.abs(player.x+16-a.x)<23 &&
+Math.abs(player.y+20-a.y)<25){
+a.taken=true;
+score+=10;
+}
+});
+
+enemies.forEach(e=>{
+e.x+=e.v;
+if(e.x<e.min||e.x>e.max)e.v*=-1;
+
+if(player.x+player.w>e.x &&
+player.x<e.x+30 &&
+player.y+player.h>e.y &&
+player.y<e.y+30){
+if(player.vy>1 && player.y+player.h<e.y+20){
+e.x=-100;
+player.vy=-9;
+score+=20;
+}else{
+life--;
+player.x=50;
+player.y=300;
+player.vy=0;
+if(life<=0)gameOver=true;
+}
+}
+});
+
+if(player.y>450){
+life--;
+player.x=50;
+player.y=300;
+player.vy=0;
+if(life<=0)gameOver=true;
 }
 
-function norm(value){
- return String(value ?? "")
- .toLocaleLowerCase("tr")
- .normalize("NFD")
- .replace(/[\u0300-\u036f]/g,"")
- .trim();
+if(player.x>735){
+won=true;
 }
 
-function fieldMatch(value,choice){
- if(!choice) return true;
- // Bilgi çıkarılamadıysa ilanı eleme; şartı resmî metinden kontrol ettir.
- if(value===null || value===undefined || value==="") return true;
- let v=norm(value);
- let yes=["true","evet","var","isteniyor","zorunlu","gerekli","yes","1"];
- let no=["false","hayir","yok","istenmiyor","zorunlu degil","no","0"];
- if(choice==="yes") return yes.includes(v) || (!yes.includes(v) && !no.includes(v));
- if(choice==="no") return no.includes(v) || (!yes.includes(v) && !no.includes(v));
- return true;
+document.getElementById("info").innerText=
+"Puan: "+score+" | Can: "+life;
 }
 
-function educationMatch(jobEdu,choice){
- if(!choice) return true;
- let e=norm(jobEdu);
- if(!e) return true;
- if(choice==="Lise herhangi") return e.includes("lise") || e.includes("ortaogretim");
- if(choice==="Ön Lisans") return e.includes("on lisans") || e.includes("onlisans");
- return e.includes(norm(choice));
+function loop(){
+update();
+draw();
+
+if(won||gameOver){
+ctx.fillStyle="#17243b";
+ctx.fillRect(180,160,440,110);
+ctx.fillStyle="white";
+ctx.textAlign="center";
+ctx.font="bold 32px Arial";
+ctx.fillText(won?"BÖLÜM TAMAMLANDI!":"OYUN BİTTİ!",400,205);
+ctx.font="20px Arial";
+ctx.fillText("Puan: "+score+" | Yeniden başlat: F5",400,240);
+}
+requestAnimationFrame(loop);
 }
 
-function render(){
- const q=norm(document.getElementById("search").value);
- const gender=document.getElementById("gender").value;
- const age=document.getElementById("age").value;
- const edu=document.getElementById("education").value;
- const department=norm(document.getElementById("department").value);
- const score=document.getElementById("score").value;
- const certificate=document.getElementById("certificate").value;
- const documentChoice=document.getElementById("document").value;
- const license=document.getElementById("license").value;
-
- const filtered=jobs.filter(j=>{
-  if(onlyFav && !favorites.includes(j.id)) return false;
-
-  const searchText=norm((j.company||"")+" "+(j.job||"")+" "+(j.city||""));
-  if(q && !searchText.includes(q)) return false;
-  if(edu && !educationMatch(j.edu,edu)) return false;
-  if(department && j.bolum && !norm(j.bolum).includes(department)) return false;
-  if(gender && j.cinsiyet && norm(j.cinsiyet)!==norm(gender)) return false;
-
-  if(age){
-   const n=Number(age);
-   if(!Number.isFinite(n)) return false;
-   // Yaş şartı bilinmiyorsa ilanı gizleme.
-   if(j.min_yas!=null && n<Number(j.min_yas)) return false;
-   if(j.max_yas!=null && n>Number(j.max_yas)) return false;
-  }
-
-  // KPSS bilgisi bilinmiyorsa ilanı eleme.
-  if(score && j.kpss!=null && Number(score)<Number(j.kpss)) return false;
-  if(certificate && !fieldMatch(j.sertifika,certificate)) return false;
-  if(documentChoice && !fieldMatch(j.belge,documentChoice)) return false;
-  if(license && !fieldMatch(j.ehliyet,license)) return false;
-  return true;
- });
-
- document.getElementById("count").textContent=filtered.length;
- document.getElementById("total").textContent=jobs.length;
-
- document.getElementById("list").innerHTML=filtered.length?
- filtered.map(j=>`
- <div class="card">
-  <span class="tag">İLAN.GOV.TR</span>
-  <h3>${safe(j.job)}</h3>
-  <div class="info">
-   🏢 ${safe(j.company)}<br>
-   📍 ${safe(j.city)}<br>
-   🎓 Eğitim: ${safe(j.edu)}<br>
-   📊 KPSS: ${j.kpss==null?"Bilgi henüz çıkarılmadı":safe(j.kpss)}<br>
-   👤 Cinsiyet: ${safe(j.cinsiyet)}<br>
-   🎂 Yaş şartı: ${
-    j.min_yas==null && j.max_yas==null
-    ?"Bilgi henüz çıkarılmadı"
-    :(j.min_yas??"Belirtilmemiş")+" - "+(j.max_yas??"Belirtilmemiş")
-   }<br>
-   📜 Sertifika: ${safe(j.sertifika)}<br>
-   📄 Belge: ${safe(j.belge)}<br>
-   🚗 Ehliyet: ${safe(j.ehliyet)}
-  </div>
-  <a href="${safe(j.url)}" target="_blank" rel="noopener">
-   <button class="btn orange">Resmî ilanı incele</button>
-  </a>
-  <button class="btn" onclick="toggleFav(${Number(j.id)})">
-   ${favorites.includes(j.id)?"⭐ Favorilerden çıkar":"☆ Favorilere ekle"}
-  </button>
- </div>`).join("")
- :"<p>Bu filtrelere uygun ilan bulunamadı.</p>";
+document.addEventListener("keydown",e=>{
+if(e.key==="ArrowLeft")keys.left=true;
+if(e.key==="ArrowRight")keys.right=true;
+if(e.key==="ArrowUp"||e.key===" "){
+if(player.vy===0)player.vy=-12;
 }
+});
+document.addEventListener("keyup",e=>{
+if(e.key==="ArrowLeft")keys.left=false;
+if(e.key==="ArrowRight")keys.right=false;
+});
 
-function toggleFav(id){
- favorites=favorites.includes(id)
- ?favorites.filter(x=>x!==id)
- :[...favorites,id];
- localStorage.setItem("favorites",JSON.stringify(favorites));
- render();
+function control(id,key){
+let b=document.getElementById(id);
+b.addEventListener("pointerdown",e=>{
+e.preventDefault();
+if(key==="jump"){
+if(player.vy===0)player.vy=-12;
+}else keys[key]=true;
+});
+b.addEventListener("pointerup",()=>keys[key]=false);
+b.addEventListener("pointerleave",()=>keys[key]=false);
+b.addEventListener("pointercancel",()=>keys[key]=false);
 }
+control("left","left");
+control("right","right");
+control("jump","jump");
 
-function showFav(){onlyFav=true;render();}
-function showAll(){onlyFav=false;render();}
-
-function resetFilters(){
- ["search","gender","age","education","department","score","certificate","document","license"]
- .forEach(id=>document.getElementById(id).value="");
- onlyFav=false;
- render();
-}
-
-async function loadJobs(){
- const status=document.getElementById("status");
- try{
-  const response=await fetch("./ilanlar.json?guncelle="+Date.now());
-  if(!response.ok) throw new Error("İlan dosyası açılamadı.");
-  const data=await response.json();
-  if(!Array.isArray(data.ilanlar)) throw new Error("İlan verisi okunamadı.");
-
-  jobs=data.ilanlar.map((ilan,i)=>({
-   id:i+1,job:ilan.pozisyon,company:ilan.kurum,city:ilan.sehir,
-   edu:ilan.egitim,kpss:ilan.kpss,cinsiyet:ilan.cinsiyet,
-   min_yas:ilan.min_yas,max_yas:ilan.max_yas,bolum:ilan.bolum,
-   sertifika:ilan.sertifika,belge:ilan.belge,ehliyet:ilan.ehliyet,url:ilan.url
-  }));
-
-  status.textContent=jobs.length+" ilan yüklendi.";
-  render();
- }catch(error){
-  status.textContent="İlanlar yüklenemedi. İnternet bağlantısını ve ilanlar.json dosyasını kontrol edin.";
-  document.getElementById("list").innerHTML="";
-  console.error(error);
- }
-}
-
-loadJobs();
-
-// NÖBETÇİ uygulama olarak yüklenebilsin diye çevrimdışı kabuk desteği.
-if ("serviceWorker" in navigator) {
- window.addEventListener("load", () => {
-  navigator.serviceWorker.register("./sw.js", { scope: "./" })
-   .catch(err => console.error("Uygulama kurulumu:", err));
- });
-}
+loop();
 </script>
 </body>
 </html>
