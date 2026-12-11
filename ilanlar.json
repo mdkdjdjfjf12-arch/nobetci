@@ -1,6 +1,29 @@
 {
   "ilanlar": [
     {
+      "pozisyon": "Hazine ve Maliye Bakanlığı Sınav Duyurusu",
+      "kurum": "ANKARA MALİYE BAKANLIĞI MUHASEBAT GENEL MÜDÜRLÜĞÜ",
+      "sehir": "ANKARA",
+      "pozisyon_detayi": null,
+      "egitim": null,
+      "bolum": null,
+      "kpss": 80,
+      "kpss_turu": null,
+      "cinsiyet": null,
+      "min_yas": null,
+      "max_yas": null,
+      "kontenjan": null,
+      "baslangic_tarihi": null,
+      "son_basvuru": "08/01/2027",
+      "son_basvuru_saati": null,
+      "sonuc_tarihi": null,
+      "sertifika": null,
+      "belge": null,
+      "ehliyet": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2322486/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-hazine-ve-maliye-bakanligi-sinav-duyurusu"
+    },
+    {
       "pozisyon": "Bursa Teknik Üniversitesi Rektörlüğü Sözleşmeli Personel Alım İlanı",
       "kurum": "BURSA TEKNİK ÜNİVERSİTESİ REKTÖRLÜĞÜ",
       "sehir": "BURSA",
