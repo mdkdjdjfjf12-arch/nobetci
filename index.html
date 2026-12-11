@@ -1,252 +1,130 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mini Macera</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Yıldız Yolu — Platform Macerası</title>
 <style>
+:root{color-scheme:dark}
 *{box-sizing:border-box}
-body{
- margin:0;background:#18243d;
- display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- min-height:100vh;color:white;
- font-family:Arial;
-}
-h2{color:#ffdb55}
-canvas{
- width:95%;max-width:800px;
- border:4px solid white;border-radius:12px;
- background:#79d9ff;
-}
-.controls{display:flex;gap:20px;margin:15px}
-button{
- border:0;border-radius:15px;
- background:#ffcc42;padding:17px 25px;
- font-size:25px;font-weight:bold;
- touch-action:none;
-}
-#info{margin:10px;font-size:18px}
+body{margin:0;background:#101a31;color:#fff;font-family:system-ui,Arial;display:flex;min-height:100svh;align-items:center;justify-content:center;overflow:hidden}
+#wrap{width:min(100vw,1100px);padding:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 2px 10px}
+h1{font-size:clamp(18px,3vw,27px);margin:0;color:#ffe27a;letter-spacing:1px;text-shadow:2px 3px #713b45}
+#hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:#243653;border:2px solid #466181;border-radius:10px;padding:6px 11px;font-weight:800;font-size:14px}
+#frame{position:relative;border:4px solid #e6f1ff;border-radius:13px;overflow:hidden;box-shadow:0 12px 35px #0009;background:#71c9f4}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#09152a99;text-align:center;padding:20px}
+#panel{max-width:430px;background:#172b48;border:3px solid #ffe27a;border-radius:16px;padding:22px;box-shadow:0 8px 0 #091326}
+#panel h2{margin:0 0 8px;color:#ffe27a;font-size:27px}
+#panel p{line-height:1.5;margin:8px 0 16px}
+button{border:0;border-radius:12px;background:#ffd34e;color:#33230c;font-weight:900;font-size:17px;padding:12px 20px;box-shadow:0 4px 0 #a66b22;touch-action:none}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a66b22}
+#touch{display:flex;justify-content:space-between;align-items:center;padding:12px 5px 0;gap:14px;user-select:none}
+.pad{display:flex;gap:10px}
+.ctrl{width:62px;height:54px;font-size:24px;padding:0;background:#d9edff;box-shadow:0 4px 0 #6888aa}
+#jump{width:76px;height:62px;background:#ffd34e}
+small{opacity:.78;text-align:center;display:block;padding-top:6px}
+@media(min-width:850px){#touch{opacity:.82}.ctrl{width:54px;height:46px}}
 </style>
 </head>
 <body>
-
-<h2>⭐ MİNİ MACERA ⭐</h2>
-<div id="info">Puan: 0 | Can: 3</div>
-<canvas id="game" width="800" height="450"></canvas>
-
-<div class="controls">
-<button id="left">⬅️</button>
-<button id="jump">⬆️</button>
-<button id="right">➡️</button>
+<div id="wrap">
+<header><h1>⭐ YILDIZ YOLU</h1><div id="hud"><div class="pill">🪙 <span id="coins">0</span></div><div class="pill">❤️ <span id="lives">3</span></div><div class="pill">BÖLÜM <span id="level">1</span></div></div></header>
+<div id="frame">
+<canvas id="game" width="960" height="540"></canvas>
+<div id="overlay"><div id="panel"><h2>YILDIZ YOLU</h2><p>Parlak yıldızları topla, yaratıkları aş ve bayrağa ulaş!<br><b>← →</b> hareket · <b>↑ / SPACE</b> zıpla</p><button id="start">MACERAYA BAŞLA</button></div></div>
 </div>
-
+<div id="touch">
+<div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div>
+<button class="ctrl" id="jump">⬆</button>
+</div>
+<small>Bilgisayarda ok tuşları · Telefonda ekrandaki tuşlar</small>
+</div>
 <script>
-const c=document.getElementById("game");
-const ctx=c.getContext("2d");
-
-let player={x:50,y:300,w:32,h:42,vx:0,vy:0};
-let keys={};
-let score=0,life=3,ground=390;
-let coins=[
-{x:180,y:300,taken:false},
-{x:300,y:245,taken:false},
-{x:470,y:300,taken:false},
-{x:620,y:230,taken:false}
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const W=960,H=540,T=48;
+const ui={coins:document.getElementById('coins'),lives:document.getElementById('lives'),level:document.getElementById('level'),overlay:document.getElementById('overlay'),panel:document.getElementById('panel')};
+let keys={},world,player,camera=0,score=0,lives=3,level=1,state='title',tick=0,checkpoint=0;
+const levels=[
+{length:3000,ground:[0,850,1110,1750,2050,3000],plats:[[330,390,150],[560,320,150],[930,410,130],[1210,360,150],[1450,300,150],[1840,390,160],[2180,350,150],[2450,285,170],[2700,390,140]],spikes:[ [760,4],[1630,3],[2350,3] ],goal:2860},
+{length:3400,ground:[0,700,980,1530,1820,2450,2700,3400],plats:[[280,390,140],[510,320,130],[820,400,120],[1100,340,150],[1350,275,150],[1600,390,130],[1950,330,150],[2200,270,150],[2520,380,130],[2900,320,160],[3150,260,140]],spikes:[[620,3],[1450,3],[2300,3],[2800,2]],goal:3260}
 ];
-let platforms=[
-{x:0,y:390,w:800,h:60},
-{x:140,y:330,w:100,h:15},
-{x:270,y:280,w:100,h:15},
-{x:430,y:330,w:100,h:15},
-{x:570,y:265,w:110,h:15}
-];
-let enemies=[
-{x:350,y:355,v:1.5,min:320,max:410},
-{x:570,y:355,v:1.8,min:530,max:650}
-];
-let won=false,gameOver=false;
-
+function build(){
+const d=levels[(level-1)%levels.length];
+world={length:d.length,solids:[],coins:[],enemies:[],spikes:[],goal:d.goal,checkpoints:[1050,2050]};
+d.ground.forEach((x,i)=>{if(i%2===0)world.solids.push({x,y:470,w:d.ground[i+1]-x,h:100,ground:true})});
+d.plats.forEach(([x,y,w])=>world.solids.push({x,y,w,h:22}));
+d.spikes.forEach(([x,n])=>{for(let i=0;i<n;i++)world.spikes.push({x:x+i*34,y:438,w:34,h:32})});
+for(let x=180;x<d.length-150;x+=190){
+let y=[390,330,420,365,300][Math.floor(x/190)%5];
+if(!world.spikes.some(s=>Math.abs(s.x-x)<100))world.coins.push({x,y:y-38,taken:false,phase:Math.random()*6});
+}
+for(let x=520;x<d.length-250;x+=570)world.enemies.push({x,y:432,w:34,h:34,v:1.25+level*.15,min:x-65,max:x+100,alive:true});
+player={x:65,y:380,w:31,h:43,vx:0,vy:0,onGround:false,inv:0,face:1};
+camera=0;checkpoint=65;ui.level.textContent=level;updateHud();
+}
+function updateHud(){ui.coins.textContent=score;ui.lives.textContent=lives}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawCloud(x,y,s){ctx.fillStyle='#fff';ctx.fillRect(x,y,65*s,18*s);ctx.fillRect(x+12*s,y-13*s,25*s,18*s);ctx.fillRect(x+36*s,y-8*s,23*s,14*s)}
+function background(){
+let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#62c8f4');g.addColorStop(1,'#d4f4ff');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(let i=0;i<7;i++){let x=((i*190-camera*.22)%(W+180)+W+180)%(W+180)-80;drawCloud(x,75+(i%3)*48,1+(i%2)*.25)}
+// uzak tepeler
+for(let i=0;i<9;i++){let x=i*160-(camera*.35%160);ctx.fillStyle=i%2?'#79c78b':'#65b985';ctx.beginPath();ctx.moveTo(x-60,470);ctx.lineTo(x+50,280+(i%3)*28);ctx.lineTo(x+165,470);ctx.fill()}
+}
+function drawWorld(){
+for(const s of world.solids){let x=s.x-camera;if(x+s.w<0||x>W)continue;
+if(s.ground){rect(x,s.y,s.w,s.h,'#8b512f');rect(x,s.y,s.w,13,'#45bd54');rect(x,s.y+13,s.w,5,'#b77a43');
+for(let xx=0;xx<s.w;xx+=32){rect(x+xx,s.y+28,2,2,'#613b2d');rect(x+xx+12,s.y+56,3,3,'#613b2d')}}
+else{rect(x,s.y,s.w,s.h,'#9b5b35');rect(x,s.y,s.w,8,'#54d45d');rect(x,s.y+8,s.w,4,'#d18a4c');for(let xx=12;xx<s.w;xx+=34)rect(x+xx,s.y+14,3,3,'#71402e')}
+}
+for(const s of world.spikes){let x=s.x-camera;ctx.fillStyle='#dce7ef';ctx.beginPath();ctx.moveTo(x,s.y+s.h);ctx.lineTo(x+17,s.y);ctx.lineTo(x+34,s.y+s.h);ctx.fill();rect(x,s.y+s.h-5,34,5,'#8294a8')}
+for(const c of world.coins){if(c.taken)continue;let x=c.x-camera,y=c.y+Math.sin(tick*.09+c.phase)*5;ctx.fillStyle='#ffb51e';ctx.beginPath();ctx.ellipse(x,y,10,15,0,0,Math.PI*2);ctx.fill();rect(x-2,y-9,4,18,'#fff08a');}
+for(const e of world.enemies){if(!e.alive)continue;let x=e.x-camera;rect(x,e.y+8,e.w,25,'#8c45a5');rect(x+4,e.y,e.w-8,22,'#b967c7');rect(x+7,e.y+9,6,7,'white');rect(x+21,e.y+9,6,7,'white');rect(x+9,e.y+11,3,4,'#241b35');rect(x+23,e.y+11,3,4,'#241b35');rect(x+5,e.y+30,9,5,'#402b59');rect(x+21,e.y+30,9,5,'#402b59')}
+let gx=world.goal-camera;rect(gx,320,8,150,'#eaf4ff');rect(gx+8,322,65,37,'#ffdc4b');rect(gx+8,359,42,5,'#e89c31');
+}
+function drawPlayer(){
+let x=player.x-camera,y=player.y;if(player.inv>0&&Math.floor(tick/5)%2===0)return;
+// scarf + body + head, original pixel hero
+rect(x+5,y+17,23,23,'#1767b5');rect(x+2,y+24,8,7,'#f04e55');rect(x+22,y+23,12,6,'#f04e55');
+rect(x+4,y+2,24,19,'#f1b77c');rect(x+1,y+7,29,8,'#e94c45');rect(x+4,y-2,24,8,'#ffce48');rect(x+7,y+10,4,5,'#18243d');rect(x+21,y+10,4,5,'#18243d');
+rect(x+4,y+38,11,6,'#533b5c');rect(x+19,y+38,12,6,'#533b5c');rect(x+3,y+34,12,5,'#f3c44f');rect(x+19,y+34,12,5,'#f3c44f');
+}
 function draw(){
-ctx.clearRect(0,0,800,450);
-
-// Gökyüzü
-ctx.fillStyle="#79d9ff";
-ctx.fillRect(0,0,800,450);
-
-// Bulutlar
-ctx.fillStyle="white";
-[[100,70],[350,100],[650,60]].forEach(p=>{
-ctx.beginPath();
-ctx.arc(p[0],p[1],22,0,Math.PI*2);
-ctx.arc(p[0]+25,p[1],28,0,Math.PI*2);
-ctx.fill();
-});
-
-// Platformlar
-platforms.forEach(p=>{
-ctx.fillStyle="#8b542b";
-ctx.fillRect(p.x,p.y,p.w,p.h);
-ctx.fillStyle="#38c94c";
-ctx.fillRect(p.x,p.y,p.w,7);
-});
-
-// Altınlar
-coins.forEach(a=>{
-if(!a.taken){
-ctx.fillStyle="#ffce21";
-ctx.beginPath();
-ctx.arc(a.x,a.y,11,0,Math.PI*2);
-ctx.fill();
-ctx.strokeStyle="#d58c00";
-ctx.stroke();
+background();drawWorld();drawPlayer();
+ctx.fillStyle='#18314b';ctx.font='bold 16px system-ui';ctx.fillText('Yıldızları topla!',18,28);
 }
-});
-
-// Düşmanlar
-enemies.forEach(e=>{
-ctx.fillStyle="#a33b9b";
-ctx.fillRect(e.x,e.y,30,30);
-ctx.fillStyle="white";
-ctx.fillRect(e.x+6,e.y+7,6,6);
-ctx.fillRect(e.x+19,e.y+7,6,6);
-});
-
-// Oyuncu
-ctx.fillStyle="#e83d3d";
-ctx.fillRect(player.x,player.y,player.w,player.h);
-ctx.fillStyle="#ffe0ad";
-ctx.fillRect(player.x+6,player.y+5,21,15);
-ctx.fillStyle="#333";
-ctx.fillRect(player.x+10,player.y+10,4,4);
-ctx.fillRect(player.x+21,player.y+10,4,4);
-
-// Bitiş bayrağı
-ctx.fillStyle="#333";
-ctx.fillRect(755,300,6,90);
-ctx.fillStyle="#ffdf27";
-ctx.fillRect(761,300,30,20);
-}
-
+function collide(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function hurt(){if(player.inv>0)return;lives--;updateHud();if(lives<=0){finish(false);return}player.x=checkpoint;player.y=350;player.vy=0;player.inv=90}
 function update(){
-if(won||gameOver)return;
-
-player.vx=0;
-if(keys.left)player.vx=-4;
-if(keys.right)player.vx=4;
-
-player.x+=player.vx;
-player.vy+=0.55;
-player.y+=player.vy;
-
-platforms.forEach(p=>{
-if(player.vy>=0 &&
-player.x+player.w>p.x &&
-player.x<p.x+p.w &&
-player.y+player.h>=p.y &&
-player.y+player.h-player.vy<=p.y+5){
-player.y=p.y-player.h;
-player.vy=0;
-}
-});
-
+tick++;if(state!=='play')return;
+let dir=(keys.right?1:0)-(keys.left?1:0);player.vx=dir*4.5;if(dir)player.face=dir;
+player.x+=player.vx;player.vy=Math.min(player.vy+.62,13);let oldY=player.y;player.y+=player.vy;player.onGround=false;
+for(const s of world.solids){if(player.x+player.w>s.x&&player.x<s.x+s.w&&oldY+player.h<=s.y+5&&player.y+player.h>=s.y&&player.vy>=0){player.y=s.y-player.h;player.vy=0;player.onGround=true}}
 if(player.x<0)player.x=0;
-if(player.x>768)player.x=768;
-
-coins.forEach(a=>{
-if(!a.taken &&
-Math.abs(player.x+16-a.x)<23 &&
-Math.abs(player.y+20-a.y)<25){
-a.taken=true;
-score+=10;
+for(const c of world.coins)if(!c.taken&&Math.abs(player.x+15-c.x)<22&&Math.abs(player.y+20-c.y)<28){c.taken=true;score+=10;updateHud()}
+for(const e of world.enemies){if(!e.alive)continue;e.x+=e.v;if(e.x<e.min||e.x>e.max)e.v*=-1;if(collide(player,e)){if(player.vy>1&&oldY+player.h<=e.y+13){e.alive=false;player.vy=-9;score+=30;updateHud()}else hurt()}}
+for(const s of world.spikes){if(collide(player,s))hurt()}
+if(player.y>H+50)hurt();
+for(const cp of world.checkpoints)if(player.x>cp)checkpoint=cp;
+if(player.x>world.goal+30){if(level<2){level++;build()}else finish(true)}
+camera=Math.max(0,Math.min(world.length-W,player.x-300));if(player.inv>0)player.inv--;
 }
-});
-
-enemies.forEach(e=>{
-e.x+=e.v;
-if(e.x<e.min||e.x>e.max)e.v*=-1;
-
-if(player.x+player.w>e.x &&
-player.x<e.x+30 &&
-player.y+player.h>e.y &&
-player.y<e.y+30){
-if(player.vy>1 && player.y+player.h<e.y+20){
-e.x=-100;
-player.vy=-9;
-score+=20;
-}else{
-life--;
-player.x=50;
-player.y=300;
-player.vy=0;
-if(life<=0)gameOver=true;
-}
-}
-});
-
-if(player.y>450){
-life--;
-player.x=50;
-player.y=300;
-player.vy=0;
-if(life<=0)gameOver=true;
-}
-
-if(player.x>735){
-won=true;
-}
-
-document.getElementById("info").innerText=
-"Puan: "+score+" | Can: "+life;
-}
-
-function loop(){
-update();
-draw();
-
-if(won||gameOver){
-ctx.fillStyle="#17243b";
-ctx.fillRect(180,160,440,110);
-ctx.fillStyle="white";
-ctx.textAlign="center";
-ctx.font="bold 32px Arial";
-ctx.fillText(won?"BÖLÜM TAMAMLANDI!":"OYUN BİTTİ!",400,205);
-ctx.font="20px Arial";
-ctx.fillText("Puan: "+score+" | Yeniden başlat: F5",400,240);
-}
-requestAnimationFrame(loop);
-}
-
-document.addEventListener("keydown",e=>{
-if(e.key==="ArrowLeft")keys.left=true;
-if(e.key==="ArrowRight")keys.right=true;
-if(e.key==="ArrowUp"||e.key===" "){
-if(player.vy===0)player.vy=-12;
-}
-});
-document.addEventListener("keyup",e=>{
-if(e.key==="ArrowLeft")keys.left=false;
-if(e.key==="ArrowRight")keys.right=false;
-});
-
-function control(id,key){
-let b=document.getElementById(id);
-b.addEventListener("pointerdown",e=>{
-e.preventDefault();
-if(key==="jump"){
-if(player.vy===0)player.vy=-12;
-}else keys[key]=true;
-});
-b.addEventListener("pointerup",()=>keys[key]=false);
-b.addEventListener("pointerleave",()=>keys[key]=false);
-b.addEventListener("pointercancel",()=>keys[key]=false);
-}
-control("left","left");
-control("right","right");
-control("jump","jump");
-
-loop();
+function finish(win){state=win?'won':'dead';ui.overlay.style.display='flex';ui.panel.innerHTML=`<h2>${win?'🏆 HARİKA!':'OYUN BİTTİ'}</h2><p>${win?'İki bölümü de tamamladın!':'Bir tur daha denemeye ne dersin?'}<br>Toplam yıldız puanın: <b>${score}</b></p><button id="again">YENİDEN OYNA</button>`;document.getElementById('again').onclick=restart}
+function restart(){score=0;lives=3;level=1;build();state='play';ui.overlay.style.display='none'}
+function loop(){update();draw();requestAnimationFrame(loop)}
+function jump(){if(state==='play'&&player.onGround){player.vy=-13;player.onGround=false}}
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key===' '||e.key==='w')jump()});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
+function hold(id,k){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(k==='jump')jump();else keys[k]=true});for(let ev of ['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{if(k!=='jump')keys[k]=false})}
+hold('left','left');hold('right','right');hold('jump','jump');
+document.getElementById('start').onclick=restart;
+build();loop();
+})();
 </script>
 </body>
 </html>
