@@ -1,6 +1,29 @@
 {
   "ilanlar": [
     {
+      "pozisyon": "Adalet Bakanlığı Sözleşmeli Mühendis Alım İlanı",
+      "kurum": "ADALET BAKANLIĞI",
+      "sehir": "ANKARA",
+      "pozisyon_detayi": null,
+      "egitim": null,
+      "bolum": null,
+      "kpss": null,
+      "kpss_turu": null,
+      "cinsiyet": null,
+      "min_yas": null,
+      "max_yas": null,
+      "kontenjan": null,
+      "baslangic_tarihi": null,
+      "son_basvuru": "29.12.2026",
+      "son_basvuru_saati": null,
+      "sonuc_tarihi": null,
+      "sertifika": null,
+      "belge": null,
+      "ehliyet": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2326061/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-adalet-bakanligi-sozlesmeli-muhendis-alim-ilani"
+    },
+    {
       "pozisyon": "Gazi Üniversitesi Rektörlüğünden Sözleşmeli Personel Alım İlanı",
       "kurum": "GAZİ ÜNİVERSİTESİ REKTÖRLÜĞÜ",
       "sehir": "ANKARA",
@@ -185,7 +208,7 @@
       "url": "https://www.ilan.gov.tr/ilan/2308661/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-mufettis-yardimcisi-alim-ilani"
     },
     {
-      "pozisyon": "HAKİMLER VE SAVCILAR KURULU Hakimler ve Savcılar Kurulu Personel Alım İlanı DPB845619 ANKARA",
+      "pozisyon": "Hakimler ve Savcılar Kurulu Personel Alım İlanı",
       "kurum": null,
       "sehir": "ANKARA",
       "pozisyon_detayi": null,
