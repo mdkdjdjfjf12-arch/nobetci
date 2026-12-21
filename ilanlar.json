@@ -1,7 +1,7 @@
 {
   "ilanlar": [
     {
-      "pozisyon": "SALİHLİ TİCARET VE SANAYİ ODASI Salihli Ticaret Ve Sanayi Odasından Personel Alım İlanı ILN02625310 MANİSA",
+      "pozisyon": "Salihli Ticaret Ve Sanayi Odasından Personel Alım İlanı",
       "kurum": null,
       "sehir": "MANİSA",
       "pozisyon_detayi": null,
@@ -22,6 +22,29 @@
       "ehliyet": null,
       "kaynak": "İlan.gov.tr",
       "url": "https://www.ilan.gov.tr/ilan/2331332/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-salihli-ticaret-ve-sanayi-odasindan-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "Adalet Bakanlığı Sözleşmeli Mühendis Alım İlanı",
+      "kurum": "ADALET BAKANLIĞI",
+      "sehir": "ANKARA",
+      "pozisyon_detayi": null,
+      "egitim": null,
+      "bolum": null,
+      "kpss": null,
+      "kpss_turu": null,
+      "cinsiyet": null,
+      "min_yas": null,
+      "max_yas": null,
+      "kontenjan": null,
+      "baslangic_tarihi": null,
+      "son_basvuru": "29.12.2026",
+      "son_basvuru_saati": null,
+      "sonuc_tarihi": null,
+      "sertifika": null,
+      "belge": null,
+      "ehliyet": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2326061/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-adalet-bakanligi-sozlesmeli-muhendis-alim-ilani"
     },
     {
       "pozisyon": "Gazi Üniversitesi Rektörlüğünden Sözleşmeli Personel Alım İlanı",
@@ -45,6 +68,29 @@
       "ehliyet": null,
       "kaynak": "İlan.gov.tr",
       "url": "https://www.ilan.gov.tr/ilan/2324500/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-gazi universitesi rektorlugunden-sozlesmeli-personel-alim-ilani"
+    },
+    {
+      "pozisyon": "Hazine ve Maliye Bakanlığı Sınav Duyurusu",
+      "kurum": "ANKARA MALİYE BAKANLIĞI MUHASEBAT GENEL MÜDÜRLÜĞÜ",
+      "sehir": "ANKARA",
+      "pozisyon_detayi": null,
+      "egitim": null,
+      "bolum": null,
+      "kpss": 80,
+      "kpss_turu": null,
+      "cinsiyet": null,
+      "min_yas": null,
+      "max_yas": null,
+      "kontenjan": null,
+      "baslangic_tarihi": null,
+      "son_basvuru": "08/01/2027",
+      "son_basvuru_saati": null,
+      "sonuc_tarihi": null,
+      "sertifika": null,
+      "belge": null,
+      "ehliyet": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2322486/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-hazine-ve-maliye-bakanligi-sinav-duyurusu"
     },
     {
       "pozisyon": "Bursa Teknik Üniversitesi Rektörlüğü Sözleşmeli Personel Alım İlanı",
