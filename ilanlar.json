@@ -1,6 +1,29 @@
 {
   "ilanlar": [
     {
+      "pozisyon": "Mucur Belediye Başkanlığı Memur Alım Duyurusu",
+      "kurum": "MUCUR BELEDİYE BAŞKANLIĞI",
+      "sehir": "KIRŞEHİR",
+      "pozisyon_detayi": "Memur",
+      "egitim": "Lise",
+      "bolum": null,
+      "kpss": null,
+      "kpss_turu": "P94",
+      "cinsiyet": null,
+      "min_yas": null,
+      "max_yas": null,
+      "kontenjan": null,
+      "baslangic_tarihi": null,
+      "son_basvuru": "19.02.2027",
+      "son_basvuru_saati": null,
+      "sonuc_tarihi": null,
+      "sertifika": null,
+      "belge": null,
+      "ehliyet": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2341540/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-mucur-belediye-baskanligi-memur-alim-duyurusu"
+    },
+    {
       "pozisyon": "Şırnak Üniversitesi Rektörlüğü Sözleşmeli Personel Alım İlanı",
       "kurum": "ŞIRNAK ÜNİVERSİTESİ REKTÖRLÜĞÜ",
       "sehir": "ŞIRNAK",
