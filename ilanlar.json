@@ -1,6 +1,29 @@
 {
   "ilanlar": [
     {
+      "pozisyon": "Malatya Turgut Özal Üniversitesi Rektörlüğü Sözleşmeli Personel Alım İlanı",
+      "kurum": "MALATYA TURGUT ÖZAL ÜNİVERSİTESİ REKTÖRLÜĞÜ",
+      "sehir": "MALATYA",
+      "pozisyon_detayi": "Koruma ve Güvenlik Görevlisi",
+      "egitim": "Ön Lisans",
+      "bolum": null,
+      "kpss": null,
+      "kpss_turu": "P93",
+      "cinsiyet": "Erkek",
+      "min_yas": null,
+      "max_yas": null,
+      "kontenjan": 3,
+      "baslangic_tarihi": "30.12.2026",
+      "son_basvuru": "13.01.2027",
+      "son_basvuru_saati": "17:00",
+      "sonuc_tarihi": null,
+      "sertifika": null,
+      "belge": null,
+      "ehliyet": null,
+      "kaynak": "İlan.gov.tr",
+      "url": "https://www.ilan.gov.tr/ilan/2344810/kamu-akademik-personel-kamu-personel-alim-ve-sinavlari-malatya-turgut-ozal-universitesi-rektorlugu-sozlesmeli-personel-alim-ilani"
+    },
+    {
       "pozisyon": "Mucur Belediye Başkanlığı Memur Alım Duyurusu",
       "kurum": "MUCUR BELEDİYE BAŞKANLIĞI",
       "sehir": "KIRŞEHİR",
